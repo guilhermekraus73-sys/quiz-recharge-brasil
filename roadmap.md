@@ -1,0 +1,9 @@
+# Versão brasileira
+- [x] Criar funil separado em /br com quiz, identificação e recargas em português.
+- [x] Traduzir imagens com textos sem substituir as imagens atuais.
+- [x] Manter CP e bônus e aplicar preços R$ 29,90 / 49,90 / 69,90 / 89,90.
+- [x] Criar checkout Pix nativo Freepay com pedidos privados e confirmação segura.
+- [x] Verificar funil brasileiro e preservar os links do funil original.
+- [x] Gerar uma cobrança Pix de teste autorizada de R$ 29,90 sem efetuar pagamento.
+
+Verificado: quiz completo, quatro preços e checkouts, imagens, telas desktop/celular, CPF inválido, geração de QR Code e consulta PENDING na Freepay. Pagamento efetivo e entrega de CP não foram executados.

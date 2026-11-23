@@ -1,0 +1,182 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-display: 'Orbitron', sans-serif;
+  --font-sans: 'Rajdhani', sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-ring-offset-background: hsl(var(--background));
+
+  --color-cod-gold: hsl(var(--cod-gold));
+  --color-cod-gold-light: hsl(var(--cod-gold-light));
+  --color-cod-gold-dark: hsl(var(--cod-gold-dark));
+  --color-cod-blue: hsl(var(--cod-blue));
+  --color-cod-blue-light: hsl(var(--cod-blue-light));
+  --color-cod-dark: hsl(var(--cod-dark));
+  --color-cod-darker: hsl(var(--cod-darker));
+  --color-cod-gray: hsl(var(--cod-gray));
+  --color-cod-text: hsl(var(--cod-text));
+}
+
+:root {
+  --background: 0 0% 5%;
+  --foreground: 45 100% 50%;
+  --card: 0 0% 8%;
+  --card-foreground: 0 0% 95%;
+  --popover: 0 0% 8%;
+  --popover-foreground: 0 0% 95%;
+  --primary: 45 100% 50%;
+  --primary-foreground: 0 0% 5%;
+  --secondary: 200 80% 40%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 0 0% 15%;
+  --muted-foreground: 0 0% 65%;
+  --accent: 45 100% 50%;
+  --accent-foreground: 0 0% 5%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --success: 142 76% 45%;
+  --success-foreground: 0 0% 100%;
+  --border: 0 0% 20%;
+  --input: 0 0% 15%;
+  --ring: 45 100% 50%;
+  --radius: 0.5rem;
+
+  --cod-gold: 45 100% 50%;
+  --cod-gold-light: 45 100% 60%;
+  --cod-gold-dark: 45 100% 40%;
+  --cod-blue: 200 80% 40%;
+  --cod-blue-light: 200 80% 50%;
+  --cod-dark: 0 0% 5%;
+  --cod-darker: 0 0% 3%;
+  --cod-gray: 0 0% 12%;
+  --cod-text: 0 0% 90%;
+  --pix-paper: #ffffff;
+  --pix-ink: #000000;
+}
+
+@layer base {
+  * { border-color: hsl(var(--border)); }
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--card-foreground));
+    font-family: 'Rajdhani', sans-serif;
+    background: linear-gradient(180deg, hsl(0 0% 5%), hsl(0 0% 3%));
+    min-height: 100vh;
+  }
+}
+
+@layer components {
+  .font-display { font-family: 'Orbitron', sans-serif; }
+  .br-version, .br-version .btn-tactical { letter-spacing: 0; }
+  .br-version .btn-tactical::before { display: none; }
+
+  .text-gradient-gold {
+    background: linear-gradient(135deg, hsl(45 100% 55%), hsl(35 100% 50%));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .glow-gold { box-shadow: 0 0 30px hsl(45 100% 50% / 0.4), 0 0 60px hsl(45 100% 50% / 0.2); }
+  .glow-text { text-shadow: 0 0 20px hsl(45 100% 50% / 0.5); }
+
+  .card-military {
+    background: linear-gradient(145deg, hsl(0 0% 10%), hsl(0 0% 6%));
+    border: 1px solid hsl(0 0% 18%);
+    position: relative;
+  }
+  .card-military::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, hsl(45 100% 50% / 0.05), transparent);
+    pointer-events: none;
+  }
+
+  .btn-tactical {
+    background: linear-gradient(135deg, hsl(45 100% 50%), hsl(35 100% 45%));
+    color: hsl(0 0% 5%);
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-tactical::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, hsl(45 100% 60%), hsl(40 100% 55%));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .btn-tactical:hover::before { opacity: 1; }
+  .btn-tactical:hover {
+    box-shadow: 0 0 40px hsl(45 100% 50% / 0.5);
+    transform: translateY(-2px);
+  }
+
+  .option-card { background: hsl(0 0% 10%); border: 2px solid hsl(0 0% 20%); transition: all 0.3s ease; cursor: pointer; }
+  .option-card:hover { border-color: hsl(45 100% 50% / 0.5); background: hsl(0 0% 12%); }
+  .option-card.selected { border-color: hsl(45 100% 50%); background: hsl(45 100% 50% / 0.1); }
+  .option-card.correct { border-color: hsl(142 76% 45%); background: hsl(142 76% 45% / 0.15); }
+  .option-card.incorrect { border-color: hsl(0 84% 60%); background: hsl(0 84% 60% / 0.15); }
+
+  .progress-bar { background: hsl(0 0% 15%); overflow: hidden; }
+  .progress-fill { background: linear-gradient(90deg, hsl(45 100% 50%), hsl(35 100% 45%)); transition: width 0.5s ease; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .br-version *, .br-version *::before { animation: none !important; transition: none !important; }
+}
+
+@layer utilities {
+  .animate-pulse-gold { animation: pulse-gold 2s ease-in-out infinite; }
+  @keyframes pulse-gold {
+    0%, 100% { box-shadow: 0 0 20px hsl(45 100% 50% / 0.3); }
+    50% { box-shadow: 0 0 40px hsl(45 100% 50% / 0.6), 0 0 60px hsl(45 100% 50% / 0.3); }
+  }
+  .animate-slide-up { animation: slide-up 0.5s ease-out; }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fade-in { animation: fade-in 0.4s ease-out; }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
