@@ -7,3 +7,6 @@
 - [x] Gerar uma cobrança Pix de teste autorizada de R$ 29,90 sem efetuar pagamento.
 
 Verificado: quiz completo, quatro preços e checkouts, imagens, telas desktop/celular, CPF inválido, geração de QR Code e consulta PENDING na Freepay. Pagamento efetivo e entrega de CP não foram executados.
+# Cakto Pix
+- [x] Gerar Pix da Cakto dentro do checkout BR, com confirmação pela própria Cakto.
+- [ ] Preencher os IDs das 4 ofertas da Cakto (aguardando o usuário criar as ofertas).

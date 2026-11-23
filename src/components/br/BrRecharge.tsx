@@ -22,7 +22,7 @@ export default function BrRecharge() {
       <span className="my-3 border-t border-border pt-3 text-xs">🎁 {item.boxes} caixas Sol da Meia-Noite</span><span className="mt-auto text-primary font-display text-lg font-bold">{formatBRL(item.amount)}</span>
     </Button>)}</div>
     <div className="mt-6 border-y border-border py-5 text-center"><p className="text-lg">Total: <strong className="text-primary">{formatBRL(pkg.amount)}</strong></p><p className="text-muted-foreground">{formatCP(pkg.cp + pkg.bonus)} CP com bônus · {pkg.name}</p></div>
-    <Button disabled={!id} onClick={() => { window.location.href = withUtms(pkg.checkoutUrl); }} className="go-to-checkout btn-tactical mt-5 min-h-14 h-auto w-full whitespace-normal py-4"><ShoppingCart />Comprar agora</Button>
+    <Button disabled={!id} onClick={() => { if (pkg.caktoOfferId) brNavigate(`/br/checkout?pacote=${pkg.id}`); else window.location.href = withUtms(pkg.checkoutUrl); }} className="go-to-checkout btn-tactical mt-5 min-h-14 h-auto w-full whitespace-normal py-4"><ShoppingCart />Comprar agora</Button>
     <p className="mt-3 text-center text-sm text-muted-foreground">Pagamento em reais via Pix.</p>
   </section></BrLayout>;
 }

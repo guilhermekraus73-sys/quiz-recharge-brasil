@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Copy, CheckCircle2, Loader2, QrCode, ArrowLeft, RefreshCw, LockKeyhole } from 'lucide-react';
 import { getBrPackage, formatBRL, formatCP } from '@/data/br-packages';
 import { checkoutSchema } from '@/lib/br-checkout-schema';
-import { createBrPix, checkBrPix } from '@/lib/freepay.functions';
+import { createBrPix, checkBrPix } from '@/lib/cakto.functions';
 import { BrLayout, brNavigate } from './BrLayout';
 import box from '@/assets/cp-box-2x.png';
 
