@@ -16,6 +16,14 @@ describe('Brazilian recharge catalog', () => {
   it('Black Ops costs 89.90 and preserves CP and bonus', () => {
     const { amount, cp, bonus } = getBrPackage(4); assert.deepEqual({ amount, cp, bonus }, { amount: 8990, cp: 11250, bonus: 11250 });
   });
+  it('links each package to its Kirvano checkout', () => {
+    assert.deepEqual([1, 2, 3, 4].map(id => getBrPackage(id).checkoutUrl), [
+      'https://pay.kirvano.com/61293457-1ab1-4fe9-98e8-9cf2b63df2ed',
+      'https://pay.kirvano.com/0005493c-9049-4ef6-83ec-35854b0f229f',
+      'https://pay.kirvano.com/dcdb12ca-f02e-4435-a3c4-10b25169edf4',
+      'https://pay.kirvano.com/9f4320b0-a0fb-4ee6-8a17-388278cc6354',
+    ]);
+  });
   it('rejects unknown packages instead of accepting client prices', () => {
     assert.throws(() => getBrPackage(5));
   });

@@ -1,8 +1,8 @@
 export const brPackages = [
-  { id: 1, name: 'OPERADOR', emoji: '🎖️', cp: 1800, bonus: 1800, amount: 2990, boxes: 20, badge: '' },
-  { id: 2, name: 'ELITE', emoji: '🔥', cp: 3750, bonus: 3750, amount: 4990, boxes: 35, badge: 'MAIS POPULAR' },
-  { id: 3, name: 'COMANDANTE', emoji: '👑', cp: 7500, bonus: 7500, amount: 6990, boxes: 75, badge: 'MELHOR VALOR' },
-  { id: 4, name: 'BLACK OPS', emoji: '💀', cp: 11250, bonus: 11250, amount: 8990, boxes: 150, badge: 'EDIÇÃO LIMITADA' },
+  { id: 1, name: 'OPERADOR', emoji: '🎖️', cp: 1800, bonus: 1800, amount: 2990, boxes: 20, badge: '', checkoutUrl: 'https://pay.kirvano.com/61293457-1ab1-4fe9-98e8-9cf2b63df2ed' },
+  { id: 2, name: 'ELITE', emoji: '🔥', cp: 3750, bonus: 3750, amount: 4990, boxes: 35, badge: 'MAIS POPULAR', checkoutUrl: 'https://pay.kirvano.com/0005493c-9049-4ef6-83ec-35854b0f229f' },
+  { id: 3, name: 'COMANDANTE', emoji: '👑', cp: 7500, bonus: 7500, amount: 6990, boxes: 75, badge: 'MELHOR VALOR', checkoutUrl: 'https://pay.kirvano.com/dcdb12ca-f02e-4435-a3c4-10b25169edf4' },
+  { id: 4, name: 'BLACK OPS', emoji: '💀', cp: 11250, bonus: 11250, amount: 8990, boxes: 150, badge: 'EDIÇÃO LIMITADA', checkoutUrl: 'https://pay.kirvano.com/9f4320b0-a0fb-4ee6-8a17-388278cc6354' },
 ] as const;
 
 export function getBrPackage(id: number) {
