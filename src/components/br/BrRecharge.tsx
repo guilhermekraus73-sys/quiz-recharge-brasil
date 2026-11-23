@@ -22,7 +22,17 @@ export default function BrRecharge() {
       <span className="my-3 border-t border-border pt-3 text-xs">🎁 {item.boxes} caixas Sol da Meia-Noite</span><span className="mt-auto text-primary font-display text-lg font-bold">{formatBRL(item.amount)}</span>
     </Button>)}</div>
     <div className="mt-6 border-y border-border py-5 text-center"><p className="text-lg">Total: <strong className="text-primary">{formatBRL(pkg.amount)}</strong></p><p className="text-muted-foreground">{formatCP(pkg.cp + pkg.bonus)} CP com bônus · {pkg.name}</p></div>
-    <Button disabled={!id} onClick={() => { window.location.href = pkg.checkoutUrl; }} className="go-to-checkout btn-tactical mt-5 min-h-14 h-auto w-full whitespace-normal py-4"><ShoppingCart />Comprar agora</Button>
+    <Button disabled={!id} onClick={() => { window.location.href = withUtms(pkg.checkoutUrl); }} className="go-to-checkout btn-tactical mt-5 min-h-14 h-auto w-full whitespace-normal py-4"><ShoppingCart />Comprar agora</Button>
     <p className="mt-3 text-center text-sm text-muted-foreground">Pagamento em reais via Pix.</p>
   </section></BrLayout>;
+}
+
+function withUtms(base: string) {
+  const url = new URL(base);
+  let saved: Record<string, string> = {};
+  try { saved = JSON.parse(localStorage.getItem('br_utms') || '{}'); } catch { /* ignore */ }
+  const current = new URLSearchParams(window.location.search);
+  current.forEach((v, k) => { if (v) saved[k] = v; });
+  for (const [k, v] of Object.entries(saved)) if (/^(utm_(source|medium|campaign|content|term)|src|sck|xcod|fbclid|ttclid)$/.test(k) && v && !url.searchParams.has(k)) url.searchParams.set(k, v);
+  return url.toString();
 }
