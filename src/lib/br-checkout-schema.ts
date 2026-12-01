@@ -19,4 +19,4 @@ export const checkoutSchema = z.object({
   phone: z.string().transform(v => v.replace(/\D/g, '')).refine(v => /^\d{10,11}$/.test(v), 'Informe um telefone com DDD.'),
   utm: z.record(z.string().regex(/^(utm_(source|medium|campaign|content|term)|src|sck|xcod|fbclid|ttclid)$/), z.string().max(500)).optional(),
 });
-export const orderAccessSchema = z.object({ orderId: z.string().uuid(), token: z.string().uuid() });
+export const orderAccessSchema = z.object({ orderId: z.string().uuid(), token: z.string().uuid() });export const cardCheckoutSchema = checkoutSchema.extend({ cardToken: z.string().min(1).max(500), antifraudRef: z.string().min(1).max(500) });

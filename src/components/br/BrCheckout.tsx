@@ -3,10 +3,10 @@ import { useServerFn } from '@tanstack/react-start';
 import QRCode from 'qrcode';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Copy, CheckCircle2, Loader2, QrCode, ArrowLeft, RefreshCw, LockKeyhole } from 'lucide-react';
+import { Copy, CheckCircle2, CreditCard, Loader2, QrCode, ArrowLeft, RefreshCw, LockKeyhole } from 'lucide-react';
 import { getBrPackage, formatBRL, formatCP } from '@/data/br-packages';
 import { checkoutSchema } from '@/lib/br-checkout-schema';
-import { createBrPix, checkBrPix } from '@/lib/cakto.functions';
+import { createBrPix, checkBrPix, createBrCard, getCaktoSdkConfig } from '@/lib/cakto.functions';
 import { BrLayout, brNavigate } from './BrLayout';
 import box from '@/assets/cp-box-2x.png';
 
@@ -16,6 +16,11 @@ export default function BrCheckout({ packageId }: { packageId: number }) {
   const pkg = getBrPackage(packageId);
   const create = useServerFn(createBrPix);
   const check = useServerFn(checkBrPix);
+  const payCard = useServerFn(createBrCard);
+  const sdkConfig = useServerFn(getCaktoSdkConfig);
+  const [method, setMethod] = useState<'pix' | 'card'>('pix');
+  const [card, setCard] = useState({ number: '', holder: '', expiry: '', cvv: '' });
+  const [sdk, setSdk] = useState<CaktoSdk | null>(null);
   const [playerId, setPlayerId] = useState('');
   const [fields, setFields] = useState({ name: '', email: '', cpf: '', phone: '' });
   const [access, setAccess] = useState<Access | null>(null);
@@ -50,6 +55,12 @@ export default function BrCheckout({ packageId }: { packageId: number }) {
     QRCode.toDataURL(payment.code, { width: 280, margin: 2, color: { dark, light } }).then(value => { if (active) setQr(value); }).catch(() => setError('Use o código copia e cola abaixo.'));
     return () => { active = false; };
   }, [payment?.code]);
+  useEffect(() => {
+    let active = true;
+    // Load the Cakto SDK on page load so antifraud collects signals early.
+    sdkConfig().then(({ clientId }) => loadCaktoSdk(clientId)).then(instance => { if (active && instance) { setSdk(instance); instance.initAntifraud().catch(() => {}); } }).catch(() => {});
+    return () => { active = false; };
+  }, [sdkConfig]);
   async function refresh() {
     if (!access || busy) return;
     setBusy(true); setError('');
@@ -67,9 +78,25 @@ export default function BrCheckout({ packageId }: { packageId: number }) {
     const credentials = { orderId: crypto.randomUUID(), token: crypto.randomUUID() };
     const parsed = checkoutSchema.safeParse({ ...fields, ...credentials, packageId, playerId });
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? 'Confira os dados.'); return; }
+    if (method === 'card') { await submitCard(parsed.data, credentials); return; }
     setBusy(true); setError(''); setAccess(credentials);
     sessionStorage.setItem(`br_pix_${packageId}_${playerId}`, JSON.stringify(credentials));
     try { setPayment(await create({ data: { ...parsed.data, utm: collectUtms() } })); } catch (e) { setError(e instanceof Error ? e.message : 'Não foi possível gerar o pagamento.'); } finally { setBusy(false); }
+  }
+  async function submitCard(data: typeof checkoutSchema._output, credentials: Access) {
+    const number = card.number.replace(/\D/g, ''); const [mm, yy] = card.expiry.split('/').map(v => v.trim());
+    if (!luhn(number)) { setError('Confira o número do cartão.'); return; }
+    if (!/^\d{2}$/.test(mm ?? '') || !/^\d{2,4}$/.test(yy ?? '')) { setError('Informe a validade no formato MM/AA.'); return; }
+    if (!/^\d{3,4}$/.test(card.cvv)) { setError('Confira o código de segurança (CVV).'); return; }
+    if (!sdk) { setError('O pagamento com cartão ainda está carregando. Tente novamente em instantes.'); return; }
+    setBusy(true); setError('');
+    try {
+      await sdk.completeAntifraudProfile();
+      const { cardToken } = await sdk.createToken({ holderName: card.holder.trim() || data.name, cardNumber: number, cvv: card.cvv, expMonth: mm!, expYear: yy! });
+      const result = await payCard({ data: { ...data, cardToken, antifraudRef: sdk.getAntifraudReference(), utm: collectUtms() } });
+      if (result.status === 'PAID') { setAccess(credentials); setPayment(result); }
+      else setError('Pagamento recusado pelo banco. Confira os dados ou tente outro cartão ou o Pix.');
+    } catch (e) { setError(e instanceof Error ? e.message : 'Não foi possível processar o cartão.'); } finally { setBusy(false); }
   }
   const terminal = payment && ['EXPIRED', 'REFUSED', 'REFUNDED', 'FAILED', 'ERROR', 'CHARGEBACK', 'PRECHARGEBACK'].includes(payment.status);
   return <BrLayout page="checkout_br" cover={false}>
@@ -79,8 +106,17 @@ export default function BrCheckout({ packageId }: { packageId: number }) {
       <section className="min-w-0">
         {!access && <form onSubmit={submit} className="space-y-5"><h2 className="font-display text-lg">Dados do comprador</h2>
           {([{ key: 'name', label: 'Nome completo', type: 'text', auto: 'name', placeholder: 'Seu nome completo' }, { key: 'email', label: 'E-mail', type: 'email', auto: 'email', placeholder: 'voce@exemplo.com' }, { key: 'cpf', label: 'CPF', type: 'text', auto: 'off', placeholder: '000.000.000-00' }, { key: 'phone', label: 'Telefone com DDD', type: 'tel', auto: 'tel-national', placeholder: '(11) 99999-9999' }] as const).map(field => <label key={field.key} className="block space-y-2"><span>{field.label}</span><Input value={fields[field.key]} onChange={e => setFields(prev => ({ ...prev, [field.key]: e.target.value }))} type={field.type} autoComplete={field.auto} placeholder={field.placeholder} inputMode={field.key === 'cpf' ? 'numeric' : undefined} maxLength={field.key === 'cpf' ? 14 : field.key === 'phone' ? 16 : 150} required className="h-12" /></label>)}
+          <fieldset className="space-y-3"><legend className="font-display text-lg mb-3">Forma de pagamento</legend>
+            <div className="grid grid-cols-2 gap-3">{([['pix', 'Pix', QrCode], ['card', 'Cartão de crédito', CreditCard]] as const).map(([value, label, Icon]) => <button key={value} type="button" aria-pressed={method === value} onClick={() => { setMethod(value); setError(''); }} className={`flex min-h-14 items-center justify-center gap-2 rounded-lg border p-3 text-sm font-semibold ${method === value ? 'border-primary bg-primary/10 text-primary' : 'border-input text-muted-foreground'}`}><Icon className="size-5 shrink-0" />{label}</button>)}</div>
+          </fieldset>
+          {method === 'card' && <div className="space-y-4">
+            <label className="block space-y-2"><span>Número do cartão</span><Input value={card.number} onChange={e => setCard(c => ({ ...c, number: e.target.value.replace(/[^\d ]/g, '') }))} inputMode="numeric" autoComplete="cc-number" placeholder="0000 0000 0000 0000" maxLength={23} required className="h-12" /></label>
+            <label className="block space-y-2"><span>Nome impresso no cartão</span><Input value={card.holder} onChange={e => setCard(c => ({ ...c, holder: e.target.value }))} autoComplete="cc-name" placeholder="Como está no cartão" maxLength={100} required className="h-12" /></label>
+            <div className="grid grid-cols-2 gap-3"><label className="block space-y-2"><span>Validade</span><Input value={card.expiry} onChange={e => { const d = e.target.value.replace(/\D/g, '').slice(0, 4); setCard(c => ({ ...c, expiry: d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d })); }} inputMode="numeric" autoComplete="cc-exp" placeholder="MM/AA" required className="h-12" /></label>
+            <label className="block space-y-2"><span>CVV</span><Input value={card.cvv} onChange={e => setCard(c => ({ ...c, cvv: e.target.value.replace(/\D/g, '').slice(0, 4) }))} inputMode="numeric" autoComplete="cc-csc" placeholder="123" required className="h-12" /></label></div>
+          </div>}
           <p className="text-sm text-muted-foreground">Pagamento seguro. Confira o ID do jogador no resumo.</p>
-          <Button type="submit" disabled={busy || !playerId} className="btn-tactical min-h-14 h-auto w-full whitespace-normal py-4"><QrCode />Pagar agora — {formatBRL(pkg.amount)}</Button>
+          <Button type="submit" disabled={busy || !playerId} className="btn-tactical min-h-14 h-auto w-full whitespace-normal py-4">{busy ? <Loader2 className="animate-spin" /> : method === 'card' ? <CreditCard /> : <QrCode />}{method === 'card' ? 'Pagar com cartão' : 'Gerar Pix'} — {formatBRL(pkg.amount)}</Button>
         </form>}
         {access && !payment && <div className="py-6 space-y-4" role="status">{busy && <Loader2 className="size-10 animate-spin text-primary" />}<h2 className="font-display text-lg">{busy ? 'Preparando seu pagamento...' : 'Pedido solicitado'}</h2><p className="text-muted-foreground">Aguarde a resposta antes de gerar outra cobrança.</p>{!busy && <Button onClick={refresh} variant="outline"><RefreshCw />Consultar pedido</Button>}</div>}
         {payment?.status === 'PAID' && <div role="status" className="py-6 space-y-5"><CheckCircle2 className="size-16 text-success" /><h2 className="font-display text-xl text-success">Pagamento confirmado!</h2><p>Recebemos o pagamento de {formatBRL(payment.amount)}. Seu pedido de {formatCP(pkg.cp + pkg.bonus)} CP foi registrado para o ID {playerId}.</p><p className="text-muted-foreground text-sm break-all">Pedido: {payment.orderId}</p></div>}
@@ -99,4 +135,26 @@ function collectUtms(): Record<string, string> {
   try { saved = JSON.parse(localStorage.getItem('br_utms') || '{}'); } catch { /* ignore */ }
   for (const k of keys) { const v = q.get(k) || saved[k]; if (v) out[k] = v.slice(0, 500); }
   return out;
+}
+
+type CaktoSdk = {
+  initAntifraud(): Promise<void>; completeAntifraudProfile(): Promise<void>; getAntifraudReference(): string;
+  createToken(card: { holderName: string; cardNumber: string; cvv: string; expMonth: string; expYear: string }): Promise<{ cardToken: string }>;
+};
+let sdkPromise: Promise<CaktoSdk | null> | null = null;
+function loadCaktoSdk(clientId: string): Promise<CaktoSdk | null> {
+  if (!clientId) return Promise.resolve(null);
+  sdkPromise ??= new Promise(resolve => {
+    const script = document.createElement('script');
+    script.src = 'https://cakto-sdk.pages.dev/cakto-sdk.min.js'; script.async = true;
+    script.onload = () => { const g = (window as unknown as { Cakto?: { CaktoSDK: new (o: { client_id: string }) => CaktoSdk } }).Cakto; resolve(g ? new g.CaktoSDK({ client_id: clientId }) : null); };
+    script.onerror = () => { sdkPromise = null; resolve(null); };
+    document.head.appendChild(script);
+  });
+  return sdkPromise;
+}
+function luhn(n: string) {
+  if (!/^\d{13,19}$/.test(n)) return false;
+  let sum = 0; for (let i = 0; i < n.length; i++) { let d = Number(n[n.length - 1 - i]); if (i % 2) { d *= 2; if (d > 9) d -= 9; } sum += d; }
+  return sum % 10 === 0;
 }

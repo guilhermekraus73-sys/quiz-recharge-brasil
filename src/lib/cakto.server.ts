@@ -39,17 +39,18 @@ const STATUS: Record<string, string> = {
   waiting_payment: 'PENDING', processing: 'PENDING', authorized: 'PENDING', retrying: 'PENDING', scheduled: 'PENDING',
   paid: 'PAID', partially_paid: 'PENDING',
   refund_requested: 'REFUNDED', in_settlement: 'REFUNDED', refunded: 'REFUNDED', acquirer_error: 'REFUNDED',
-  refused: 'REFUSED', blocked: 'REFUSED', canceled: 'EXPIRED',
+  refused: 'REFUSED', declined: 'REFUSED', blocked: 'REFUSED', canceled: 'EXPIRED',
   chargedback: 'CHARGEBACK', prechargeback: 'PRECHARGEBACK', in_protest: 'CHARGEBACK',
 };
 const cents = (v: string | null | undefined) => (v == null ? NaN : Math.round(Number(v) * 100));
 
 /** Trust only the provider's own record of this exact order and price. */
-export function verifiedCaktoStatus(provider: z.infer<typeof caktoOrderSchema>, order: { provider_id: string | null; amount: number; expires_at: string | null }) {
-  if (provider.id !== order.provider_id || cents(provider.baseAmount) !== order.amount || (provider.currency && provider.currency !== 'BRL') || (provider.paymentMethod && provider.paymentMethod !== 'pix')) throw new Error('Os dados da transação não correspondem ao pedido.');
+export function verifiedCaktoStatus(provider: z.infer<typeof caktoOrderSchema>, order: { provider_id: string | null; amount: number; expires_at: string | null }, method: 'pix' | 'credit_card' = 'pix') {
+  if (provider.id !== order.provider_id || cents(provider.baseAmount) !== order.amount || (provider.currency && provider.currency !== 'BRL') || (provider.paymentMethod && provider.paymentMethod !== method)) throw new Error('Os dados da transação não correspondem ao pedido.');
   const status = STATUS[provider.status];
   if (!status) throw new Error('Estado do pagamento não reconhecido.');
   if (status === 'PENDING' && order.expires_at && new Date(order.expires_at).getTime() < Date.now()) return 'EXPIRED';
   return status;
 }
+export const caktoCardSchema = z.object({ id: z.string().min(1), status: z.string(), amount: z.string().nullable().optional(), paymentMethod: z.string().optional() }).passthrough();
 export { accessHash } from './freepay.server';

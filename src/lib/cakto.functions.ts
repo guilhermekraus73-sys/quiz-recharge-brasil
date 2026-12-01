@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { setResponseHeader } from '@tanstack/react-start/server';
-import { checkoutSchema, orderAccessSchema } from './br-checkout-schema';
+import { checkoutSchema, cardCheckoutSchema, orderAccessSchema } from './br-checkout-schema';
 import { getBrPackage } from '@/data/br-packages';
 
 export const createBrPix = createServerFn({ method: 'POST' })
@@ -49,8 +49,43 @@ export const checkBrPix = createServerFn({ method: 'POST' })
     if (!order.provider_id) throw new Error('Cobrança ainda não disponível. Aguarde antes de tentar novamente.');
     if (order.status === 'PAID') return { orderId: order.id, code: order.pix_code, status: order.status, amount: order.amount, expiresAt: order.expires_at };
     const provider = caktoOrderSchema.parse(await caktoRequest(`/orders/${encodeURIComponent(order.provider_id)}/`));
-    const status = verifiedCaktoStatus(provider, order);
+    const status = verifiedCaktoStatus(provider, order, order.pix_code ? 'pix' : 'credit_card');
     const saved = await supabaseAdmin.from('br_pix_orders').update({ status, updated_at: new Date().toISOString() }).eq('id', order.id);
     if (saved.error) throw new Error('Não foi possível atualizar o pagamento.');
     return { orderId: order.id, code: order.pix_code, status, amount: order.amount, expiresAt: order.expires_at };
+  });
+
+// The SDK only needs the public client id; card data is tokenized in the browser.
+export const getCaktoSdkConfig = createServerFn({ method: 'GET' }).handler(async () => ({ clientId: process.env['CAKTO_CLIENT_ID'] ?? '' }));
+
+export const createBrCard = createServerFn({ method: 'POST' })
+  .inputValidator(input => cardCheckoutSchema.parse(input))
+  .handler(async ({ data }) => {
+    setResponseHeader('Cache-Control', 'no-store');
+    const { accessHash, caktoRequest, caktoCardSchema, caktoOrderSchema, verifiedCaktoStatus } = await import('./cakto.server');
+    const pkg = getBrPackage(data.packageId);
+    if (!pkg.caktoOfferId) throw new Error('Este pacote ainda não está disponível para cartão.');
+    const hash = await accessHash(data.token);
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    // Reserve first; the order id is the idempotency key, so a retry never charges twice.
+    const inserted = await supabaseAdmin.from('br_pix_orders').insert({ id: data.orderId, access_hash: hash, package_id: pkg.id, amount: pkg.amount, player_id: data.playerId, expires_at: new Date(Date.now() + 3600000).toISOString() });
+    if (inserted.error) throw new Error('Pedido já solicitado. Aguarde antes de tentar novamente.');
+    const utm = data.utm ?? {};
+    const metadata = Object.fromEntries(['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'sck'].filter(k => utm[k]).map(k => [k, utm[k]]));
+    const result = caktoCardSchema.parse(await caktoRequest('/payments/', {
+      paymentMethod: 'credit_card',
+      customer: { name: data.name, email: data.email, phone: `55${data.phone}`, fingerprint: `br_${data.orderId}`, docType: 'cpf', docNumber: data.cpf },
+      items: [{ offerId: pkg.caktoOfferId, quantity: 1 }],
+      card: { token: data.cardToken }, installments: 1,
+      antifraud_profiling_attempt_reference: data.antifraudRef,
+      ...(Object.keys(metadata).length ? { metadata } : {}),
+    }, data.orderId));
+    let status = 'REFUSED';
+    if (result.status === 'paid') {
+      // Confirm against Cakto's own order record before trusting "paid".
+      const provider = caktoOrderSchema.parse(await caktoRequest(`/orders/${encodeURIComponent(result.id)}/`));
+      status = verifiedCaktoStatus(provider, { provider_id: result.id, amount: pkg.amount, expires_at: null }, 'credit_card');
+    }
+    await supabaseAdmin.from('br_pix_orders').update({ provider_id: result.id, status, updated_at: new Date().toISOString() }).eq('id', data.orderId).eq('access_hash', hash);
+    return { orderId: data.orderId, code: null, status, amount: pkg.amount, expiresAt: null };
   });
