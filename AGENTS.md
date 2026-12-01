@@ -15,3 +15,4 @@
 - Freepay payment updates must be verified through its authenticated transaction lookup, including exact ID and amount, because its documented webhooks have no signature.
 - Reserve each checkout request before contacting Freepay and retain uncertain reservations to avoid duplicate payment creation.
 - Brazilian Pix uses the Cakto API with project secrets and a self-managed token request, because Cakto's token endpoint rejects the grant_type field that the connector flow sends; a package without a Cakto offer ID falls back to its external checkout link.
+- Brazilian card payments tokenize in the browser with the Cakto SDK and are confirmed via the Cakto order lookup; raw card data never reaches the server.
