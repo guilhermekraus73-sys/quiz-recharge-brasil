@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BrRouteImport } from './routes/br'
+import { Route as EsRouteImport } from './routes/es'
 import { Route as IdentificarRouteImport } from './routes/identificar'
 import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as RechargeRouteImport } from './routes/recharge'
@@ -28,6 +29,11 @@ const IndexRoute = IndexRouteImport.update({
 const BrRoute = BrRouteImport.update({
   id: '/br',
   path: '/br',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsRoute = EsRouteImport.update({
+  id: '/es',
+  path: '/es',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IdentificarRoute = IdentificarRouteImport.update({
@@ -74,6 +80,7 @@ const ApiPublicFreepayWebhookRoute = ApiPublicFreepayWebhookRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/br': typeof BrRouteWithChildren
+  '/es': typeof EsRoute
   '/identificar': typeof IdentificarRoute
   '/quiz': typeof QuizRoute
   '/recharge': typeof RechargeRoute
@@ -85,6 +92,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/es': typeof EsRoute
   '/identificar': typeof IdentificarRoute
   '/quiz': typeof QuizRoute
   '/recharge': typeof RechargeRoute
@@ -98,6 +106,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/br': typeof BrRouteWithChildren
+  '/es': typeof EsRoute
   '/identificar': typeof IdentificarRoute
   '/quiz': typeof QuizRoute
   '/recharge': typeof RechargeRoute
@@ -112,6 +121,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/br'
+    | '/es'
     | '/identificar'
     | '/quiz'
     | '/recharge'
@@ -123,6 +133,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/es'
     | '/identificar'
     | '/quiz'
     | '/recharge'
@@ -135,6 +146,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/br'
+    | '/es'
     | '/identificar'
     | '/quiz'
     | '/recharge'
@@ -148,6 +160,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BrRoute: typeof BrRouteWithChildren
+  EsRoute: typeof EsRoute
   IdentificarRoute: typeof IdentificarRoute
   QuizRoute: typeof QuizRoute
   RechargeRoute: typeof RechargeRoute
@@ -168,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/br'
       fullPath: '/br'
       preLoaderRoute: typeof BrRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/es': {
+      id: '/es'
+      path: '/es'
+      fullPath: '/es'
+      preLoaderRoute: typeof EsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/identificar': {
@@ -248,6 +268,7 @@ const BrRouteWithChildren = BrRoute._addFileChildren(BrRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BrRoute: BrRouteWithChildren,
+  EsRoute: EsRoute,
   IdentificarRoute: IdentificarRoute,
   QuizRoute: QuizRoute,
   RechargeRoute: RechargeRoute,

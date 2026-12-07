@@ -17,3 +17,5 @@
 - Brazilian Pix uses the Cakto API with project secrets and a self-managed token request, because Cakto's token endpoint rejects the grant_type field that the connector flow sends; a package without a Cakto offer ID falls back to its external checkout link.
 - Brazilian card payments tokenize in the browser with the Cakto SDK and are confirmed via the Cakto order lookup; raw card data never reaches the server.
 - The USD `/recharge` packages added after the original four link to hosted Cakto international checkout offers (a separate USD Cakto product), because the storefront has no Shopify variants for them.
+- `/` is the Portuguese "Método COD" guide landing page; the Spanish quiz funnel entry lives at `/es`, so campaigns for each audience keep separate entry URLs.
+- Método COD plans derive price and checkout link from the BR package catalog (`src/data/metodo-plans.ts`), so plan prices cannot drift from the Cakto offers.

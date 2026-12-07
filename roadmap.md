@@ -17,3 +17,5 @@ Verificado em 07/12/2026 no domínio publicado: a Cakto respondia 429 ao renovar
 - [x] Banner rotativo, faixa do jogo e 6 pacotes em /recharge e /br/recarga (BR em português).
 - [x] Ofertas Cakto de R$ 109,90 (Lendário) e R$ 129,90 (Supremo) criadas e ligadas ao checkout BR.
 - [x] Ligar os pacotes de US$ 29,90 e US$ 35,00 do /recharge ao checkout em dólar da Cakto.
+# Método COD
+- [x] Página do Método COD em `/` com 3 planos; quiz em espanhol movido para `/es`.
