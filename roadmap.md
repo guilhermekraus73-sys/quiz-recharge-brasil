@@ -13,3 +13,7 @@ Verificado: quiz completo, quatro preços e checkouts, imagens, telas desktop/ce
 - [x] Diagnosticar e corrigir "O pagamento Pix está temporariamente indisponível" no ambiente acessado pelo usuário.
 
 Verificado em 07/12/2026 no domínio publicado: a Cakto respondia 429 ao renovar o token em instâncias separadas; o token válido agora é compartilhado em tabela privada e o QR Code de R$ 29,90 foi gerado com status PENDING. Nenhum Pix foi pago.
+# Recarga igual ao rechargegamer.online
+- [x] Banner rotativo, faixa do jogo e 6 pacotes em /recharge e /br/recarga (BR em português).
+- [x] Ofertas Cakto de R$ 109,90 (Lendário) e R$ 129,90 (Supremo) criadas e ligadas ao checkout BR.
+- [x] Ligar os pacotes de US$ 29,90 e US$ 35,00 do /recharge ao checkout em dólar da Cakto.

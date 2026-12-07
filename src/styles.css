@@ -164,6 +164,8 @@
 }
 
 @layer utilities {
+  .banner-progress { animation: banner-progress linear forwards; }
+  @keyframes banner-progress { from { width: 0%; } to { width: 100%; } }
   .animate-pulse-gold { animation: pulse-gold 2s ease-in-out infinite; }
   @keyframes pulse-gold {
     0%, 100% { box-shadow: 0 0 20px hsl(45 100% 50% / 0.3); }

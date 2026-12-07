@@ -1,29 +1,74 @@
 import { useEffect, useState } from 'react';
 import { ShoppingCart, Check } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { brPackages, getBrPackage, formatBRL, formatCP } from '@/data/br-packages';
 import box from '@/assets/cp-box-2x.png';
+import strip from '@/assets/codm-strip-br.png';
+import { BannerSlider } from '@/components/BannerSlider';
 import { BrLayout, brNavigate } from './BrLayout';
 import { cn } from '@/lib/utils';
+
+function Step({ n, title }: { n: number; title: string }) {
+  return <div className="mb-4 flex items-center gap-3">
+    <div className="flex size-7 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{n}</div>
+    <h2 className="text-lg font-semibold">{title}</h2>
+  </div>;
+}
 
 export default function BrRecharge() {
   const [id, setId] = useState<string | null>(null);
   const [selected, setSelected] = useState(1);
   useEffect(() => { const value = sessionStorage.getItem('codm_br_player_id'); if (!value) brNavigate('/br/identificar'); else setId(value); }, []);
   const pkg = getBrPackage(selected);
-  return <BrLayout page="recharge_br"><section>
-    <div className="border-b border-border pb-6 mb-6"><h1 className="font-display text-xl mb-3">Sua recarga de CP</h1><p className="flex items-center gap-2"><Check className="text-success size-5" />ID informado: {id ?? 'Carregando...'}</p><Button variant="link" onClick={() => brNavigate('/br/identificar')} className="px-0 text-muted-foreground">Alterar ID</Button></div>
-    <h2 className="font-display text-lg mb-5">Escolha o pacote</h2>
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{brPackages.map(item => <Button key={item.id} aria-pressed={selected === item.id} variant="outline" onClick={() => setSelected(item.id)} className={cn('relative h-auto min-w-0 flex-col justify-start overflow-hidden whitespace-normal rounded-lg px-3 pb-4 pt-9 text-center', selected === item.id ? 'border-2 border-primary bg-primary/5' : 'border-border bg-card')}>
-      <span className={cn('absolute inset-x-0 top-0 min-h-6 py-1 text-[10px] font-bold', item.badge ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')}>{item.badge || 'PACOTE DE CP'}</span>
-      <span className="font-display text-xs sm:text-base">{item.emoji} {item.name}</span><span className="text-muted-foreground text-xs">Limite: 1</span>
-      <img src={box} alt={`Pacote ${item.name} de CP com bônus em dobro`} className="my-3 size-20 sm:size-24 object-contain" />
-      <span className="font-bold text-base sm:text-xl">{formatCP(item.cp)} CP</span><span className="text-primary text-xs sm:text-sm">+ {formatCP(item.bonus)} CP BÔNUS</span><span className="text-muted-foreground text-xs">{formatCP(item.cp + item.bonus)} CP NO TOTAL</span>
-      <span className="my-3 border-t border-border pt-3 text-xs">🎁 {item.boxes} caixas Sol da Meia-Noite</span><span className="mt-auto text-primary font-display text-lg font-bold">{formatBRL(item.amount)}</span>
-    </Button>)}</div>
-    <div className="mt-6 border-y border-border py-5 text-center"><p className="text-lg">Total: <strong className="text-primary">{formatBRL(pkg.amount)}</strong></p><p className="text-muted-foreground">{formatCP(pkg.cp + pkg.bonus)} CP com bônus · {pkg.name}</p></div>
-    <Button disabled={!id} onClick={() => { if (pkg.caktoOfferId) brNavigate(`/br/checkout?pacote=${pkg.id}`); else window.location.href = withUtms(pkg.checkoutUrl); }} className="go-to-checkout btn-tactical mt-5 min-h-14 h-auto w-full whitespace-normal py-4"><ShoppingCart />Comprar agora</Button>
-    <p className="mt-3 text-center text-sm text-muted-foreground">Pagamento em reais via Pix.</p>
+  return <BrLayout page="recharge_br" cover={false}><section>
+    <h1 className="sr-only">Recarga de CP — Call of Duty Mobile</h1>
+    <BannerSlider className="mb-6 rounded-xl" pauseLabel="Pausar banner" playLabel="Reproduzir banner" />
+    <p className="mb-3 text-sm italic text-muted-foreground">Seleção de jogo</p>
+    <img src={strip} alt="Call of Duty Mobile — Pagamento seguro" className="mb-6 aspect-[7/1] w-full rounded-xl object-cover" />
+
+    <div className="mb-6 rounded-xl border border-border bg-card p-5">
+      <Step n={1} title="Conta" />
+      <div className="flex items-center gap-4 rounded-lg border border-border bg-background p-4">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-success/20"><Check className="size-5 text-success" /></div>
+        <div className="min-w-0">
+          <p className="font-medium">Jogador identificado</p>
+          <p className="text-sm text-primary">70% de desconto desbloqueado</p>
+          <p className="mt-1 truncate text-xs text-muted-foreground">ID: {id ?? 'Carregando...'} · <button type="button" onClick={() => brNavigate('/br/identificar')} className="underline">Alterar ID</button></p>
+        </div>
+      </div>
+    </div>
+
+    <div className="mb-6 rounded-xl border border-border bg-card p-5">
+      <Step n={2} title="Valor da recarga" />
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">{brPackages.map(item => {
+        const active = selected === item.id;
+        return <button type="button" key={item.id} aria-pressed={active} onClick={() => setSelected(item.id)} className={cn('relative flex min-w-0 flex-col overflow-hidden rounded-xl bg-background text-center transition-all', active ? 'border-2 border-primary shadow-[0_0_25px_hsl(var(--primary)/0.35)]' : 'border border-border hover:border-primary/50')}>
+          {item.badge && <div className="absolute inset-x-0 top-0 z-10 bg-primary py-1 text-center text-[9px] font-bold leading-tight text-primary-foreground sm:text-xs">{item.badgeIcon} {item.badge}</div>}
+          <div className={cn('flex flex-1 flex-col px-2.5 pb-3 sm:px-4 sm:pb-4', item.badge ? 'pt-7 sm:pt-8' : 'pt-3 sm:pt-4')}>
+            <div className="mb-1 font-display text-sm font-bold leading-tight sm:text-lg">{item.emoji} {item.name}</div>
+            <div className="mb-2 text-[10px] text-muted-foreground sm:mb-3 sm:text-xs">Limite: 1</div>
+            <div className="relative mx-auto mb-2 flex size-16 items-center justify-center sm:mb-3 sm:size-24">
+              <img src={box} alt={`Pacote ${item.name} de CP`} loading="lazy" className="h-full w-full object-contain" />
+              <span className="absolute -right-2 -top-2 rounded-md bg-primary px-1.5 py-0.5 text-[9px] font-bold text-primary-foreground shadow-md sm:text-[10px]">2X CP</span>
+            </div>
+            <div className="text-sm font-bold leading-tight sm:text-lg">{formatCP(item.cp + item.bonus)} CP</div>
+            <div className="mt-2 border-t border-border pt-2 text-[10px] leading-tight text-muted-foreground sm:mt-3 sm:pt-3 sm:text-xs">🎁 {item.boxes} Caixas Sol da Meia-Noite</div>
+            <div className="mt-auto pt-2 sm:pt-3">
+              <div className={cn('rounded-lg py-2', active ? 'bg-primary/15' : 'bg-card')}>
+                <div className="font-display text-base font-bold leading-tight text-primary sm:text-xl">{formatBRL(item.amount)}</div>
+                <div className="mt-0.5 text-[9px] text-muted-foreground sm:text-[10px]">Termina em: 26d 7h 21m</div>
+              </div>
+            </div>
+          </div>
+        </button>;
+      })}</div>
+      <p className="mt-5 text-center text-xs text-muted-foreground">Seus créditos serão adicionados à sua conta de jogo assim que recebermos a confirmação do pagamento.</p>
+      <p className="mt-2 text-center text-xs font-medium text-primary">Todos os preços estão em reais (R$). Pagamento via Pix ou cartão.</p>
+    </div>
+
+    <div className="mb-4 rounded-xl border border-border bg-card p-5 text-center">
+      <p className="text-base sm:text-lg">Total: <strong className="text-primary">{formatBRL(pkg.amount)}</strong> <span className="text-muted-foreground">por</span> <strong>{formatCP(pkg.cp + pkg.bonus)} CP</strong> <span className="text-muted-foreground">({pkg.name})</span></p>
+    </div>
+    <button type="button" disabled={!id} onClick={() => { if (pkg.caktoOfferId) brNavigate(`/br/checkout?pacote=${pkg.id}`); else window.location.href = withUtms(pkg.checkoutUrl); }} className="go-to-checkout btn-tactical animate-pulse-gold flex w-full items-center justify-center gap-2 rounded-xl py-4 text-lg disabled:opacity-60"><ShoppingCart className="size-5" />Comprar agora</button>
   </section></BrLayout>;
 }
 

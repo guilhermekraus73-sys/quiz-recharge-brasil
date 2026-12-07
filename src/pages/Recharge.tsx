@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useXcodUrl } from '@/hooks/useXcodParam';
 import { Check, Loader2, ShoppingCart } from 'lucide-react';
-import codmBanner from '@/assets/codm-banner.png';
-import codmIcon from '@/assets/codm-icon.png';
-import codmHeroBanner from '@/assets/codm-hero-main.png.asset.json';
+import gameStrip from '@/assets/codm-game-strip.png.asset.json';
+import { BannerSlider } from '@/components/BannerSlider';
 import cpBox from '@/assets/cp-box-2x.png';
 import { initUTMTracking, trackPageView } from '@/lib/utmify';
 import { usePageTracking } from '@/hooks/usePageTracking';
@@ -25,7 +24,10 @@ const cpPackages: CpPackage[] = [
   { id: 2, name: 'ELITE', emoji: '🔥', cp: 3750, bonus: 3750, price: 16.90, checkoutUrl: 'https://qhqaey-1b.myshopify.com/cart/57699000910168:1?channel=buy_button', badge: { label: 'MÁS POPULAR', icon: '⭐' } },
   { id: 3, name: 'COMANDANTE', emoji: '👑', cp: 7500, bonus: 7500, price: 19.90, checkoutUrl: 'https://qhqaey-1b.myshopify.com/cart/57699000942936:1?channel=buy_button', badge: { label: 'MEJOR VALOR', icon: '🔥' } },
   { id: 4, name: 'BLACK OPS', emoji: '💀', cp: 11250, bonus: 11250, price: 25.00, checkoutUrl: 'https://qhqaey-1b.myshopify.com/cart/57699000975704:1?channel=buy_button', badge: { label: 'EDICIÓN LIMITADA', icon: '🚀' } },
+  { id: 5, name: 'LENDÁRIO', emoji: '⚡', cp: 15000, bonus: 15000, price: 29.90, checkoutUrl: 'https://pay.cakto.com.br/3d5z8a9' },
+  { id: 6, name: 'SUPREMO', emoji: '💎', cp: 20000, bonus: 20000, price: 35.00, checkoutUrl: 'https://pay.cakto.com.br/fimvjg3', badge: { label: 'MÁXIMO VALOR', icon: '💎' } },
 ];
+const cajasById: Record<number, string> = { 1: '20', 2: '35', 3: '75', 4: '150', 5: '225', 6: '350' };
 
 const formatN = (n: number) => n.toLocaleString('es-ES').replace(/,/g, '.');
 
@@ -75,18 +77,11 @@ const Recharge = () => {
       </header>
 
       <div className="flex-1 w-full max-w-5xl mx-auto px-4 py-6">
-        <div className="relative rounded-xl overflow-hidden mb-6">
-          <img src={codmHeroBanner.url} alt="Call of Duty Mobile" className="w-full h-auto object-cover" />
-        </div>
+        <BannerSlider className="rounded-xl mb-6" pauseLabel="Pausar banner" playLabel="Reproducir banner" />
 
         <p className="text-gray-400 text-sm mb-3 italic">Selección de Juego</p>
-        <div className="inline-flex items-center gap-2 bg-[#1a1a1a] border border-primary rounded-full px-4 py-2 mb-4">
-          <img src={codmIcon} alt="COD Mobile" className="w-6 h-6 rounded" />
-          <span className="text-white font-medium text-sm">Call of Duty Mobile</span>
-        </div>
-
         <div className="relative rounded-xl overflow-hidden mb-6">
-          <img src={codmBanner} alt="Call of Duty Mobile - Garena" className="w-full h-auto object-cover" />
+          <img src={gameStrip.url} alt="Call of Duty Mobile" width={2928} height={352} className="w-full h-auto object-cover" />
         </div>
 
         {/* Cuenta */}
@@ -103,7 +98,7 @@ const Recharge = () => {
             </div>
             <div>
               <p className="text-white font-medium">Jugador identificado</p>
-              <p className="text-primary text-sm">Desbloqueado 70% de descuento</p>
+              <p className="text-primary text-sm">70% de descuento desbloqueado</p>
             </div>
           </div>
         </div>
@@ -120,7 +115,7 @@ const Recharge = () => {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             {cpPackages.map((pkg) => {
               const isActive = selectedPackage === pkg.id;
-              const cajas = pkg.id === 1 ? '20' : pkg.id === 2 ? '35' : pkg.id === 3 ? '75' : '150';
+              const cajas = cajasById[pkg.id] ?? '';
               return (
                 <button
                   key={pkg.id}
@@ -150,12 +145,10 @@ const Recharge = () => {
                       </span>
                     </div>
 
-                    <div className="text-white font-bold text-sm sm:text-lg leading-tight">{formatN(pkg.cp)} CP</div>
-                    <div className="text-primary text-[11px] sm:text-sm font-semibold mt-0.5 sm:mt-1 leading-tight">+ {formatN(pkg.bonus)} CP BONUS</div>
-                    <div className="text-gray-500 text-[9px] sm:text-xs mt-0.5">{formatN(pkg.cp + pkg.bonus)} CP TOTAL</div>
+                    <div className="text-white font-bold text-sm sm:text-lg leading-tight">{formatN(pkg.cp + pkg.bonus)} CP</div>
 
                     <div className="mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-gray-800 text-gray-400 text-[10px] sm:text-xs leading-tight">
-                      🎁 {cajas} Cajas<br className="sm:hidden" /> Midnight Sun
+                      🎁 {cajas} Cajas Midnight Sun
                     </div>
 
                     <div className={`mt-auto pt-2 sm:pt-3`}>
@@ -176,7 +169,7 @@ const Recharge = () => {
             Tus créditos se acreditarán a tu cuenta de juego tan pronto como recibamos la confirmación del pago.
           </p>
           <p className="text-primary text-xs mt-2 text-center font-medium">
-            ¡El importe de la recarga se convertirá automáticamente a tu moneda local!
+            Todos los precios están en dólares estadounidenses (USD).
           </p>
         </div>
 
@@ -185,7 +178,7 @@ const Recharge = () => {
           <p className="text-white text-base sm:text-lg">
             Total: <span className="text-primary font-bold">US$ {selectedPkg.price.toFixed(2)}</span>{' '}
             <span className="text-gray-400">por</span>{' '}
-            <span className="text-white font-bold">{formatN(selectedPkg.cp)} CP</span>{' '}
+            <span className="text-white font-bold">{formatN(selectedPkg.cp + selectedPkg.bonus)} CP</span>{' '}
             <span className="text-gray-400">({selectedPkg.name})</span>
           </p>
         </div>

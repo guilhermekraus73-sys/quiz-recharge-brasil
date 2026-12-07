@@ -11,7 +11,7 @@ export function validCPF(value: string) {
 }
 export const checkoutSchema = z.object({
   orderId: z.string().uuid(), token: z.string().uuid(),
-  packageId: z.number().int().min(1).max(4),
+  packageId: z.number().int().min(1).max(6),
   playerId: z.string().trim().regex(/^\d{5,30}$/, 'Informe um ID de jogador válido.'),
   name: z.string().trim().min(3, 'Informe seu nome completo.').max(100),
   email: z.string().email('Informe um e-mail válido.').max(150),
