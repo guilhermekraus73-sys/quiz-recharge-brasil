@@ -40,7 +40,7 @@ export default function BrCheckout({ packageId }: { packageId: number }) {
         if (parsed && typeof parsed === 'object' && 'orderId' in parsed && 'token' in parsed && typeof parsed.orderId === 'string' && typeof parsed.token === 'string') {
           setAccess({ orderId: parsed.orderId, token: parsed.token });
           setBusy(true);
-          check({ data: { orderId: parsed.orderId, token: parsed.token } }).then(setPayment).catch(e => setError(e instanceof Error ? e.message : 'Não foi possível recuperar o pedido.')).finally(() => setBusy(false));
+          check({ data: { orderId: parsed.orderId, token: parsed.token } }).then(setPayment).catch(e => { const message = e instanceof Error ? e.message : 'Não foi possível recuperar o pedido.'; /* No reservation exists, so nothing was charged: let the buyer start over. */ if (message === 'Pedido não encontrado ou acesso não autorizado.') { sessionStorage.removeItem(`br_pix_${packageId}_${id}`); setAccess(null); } else setError(message); }).finally(() => setBusy(false));
         }
       } catch { setError('Não foi possível recuperar o pedido nesta sessão.'); }
     }
@@ -81,7 +81,7 @@ export default function BrCheckout({ packageId }: { packageId: number }) {
     if (method === 'card') { await submitCard(parsed.data, credentials); return; }
     setBusy(true); setError(''); setAccess(credentials);
     sessionStorage.setItem(`br_pix_${packageId}_${playerId}`, JSON.stringify(credentials));
-    try { setPayment(await create({ data: { ...parsed.data, utm: collectUtms() } })); } catch (e) { const message = e instanceof Error ? e.message : 'Não foi possível gerar o pagamento.'; if (message === 'O pagamento Pix está temporariamente indisponível.') { sessionStorage.removeItem(`br_pix_${packageId}_${playerId}`); setAccess(null); } setError(message); } finally { setBusy(false); }
+    try { setPayment(await create({ data: { ...parsed.data, utm: collectUtms() } })); } catch (e) { const message = e instanceof Error ? e.message : 'Não foi possível gerar o pagamento.'; if (message === 'O pagamento Pix está temporariamente indisponível.' || message === 'Não foi possível registrar o pedido. Tente novamente.') { sessionStorage.removeItem(`br_pix_${packageId}_${playerId}`); setAccess(null); } setError(message); } finally { setBusy(false); }
   }
   async function submitCard(data: typeof checkoutSchema._output, credentials: Access) {
     const number = card.number.replace(/\D/g, ''); const [mm, yy] = card.expiry.split('/').map(v => v.trim());

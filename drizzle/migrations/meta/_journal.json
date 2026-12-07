@@ -8,6 +8,13 @@
       "when": 1796673209768,
       "tag": "0000_cache_cakto_access_token",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796678930969,
+      "tag": "0001_allow_all_br_packages",
+      "breakpoints": true
     }
   ]
 }

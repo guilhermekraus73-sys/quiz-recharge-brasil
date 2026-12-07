@@ -21,7 +21,8 @@ export const createBrPix = createServerFn({ method: 'POST' })
     }
     // Reserve before contacting Cakto; the order id doubles as the idempotency key.
     const inserted = await supabaseAdmin.from('br_pix_orders').insert({ id: data.orderId, access_hash: hash, package_id: pkg.id, amount: pkg.amount, player_id: data.playerId, expires_at: new Date(Date.now() + 3600000).toISOString() });
-    if (inserted.error) throw new Error('Pedido já solicitado. Aguarde antes de tentar novamente.');
+    // Only a duplicate id means the order was already requested; any other failure reserved nothing and is retryable.
+    if (inserted.error) { if (inserted.error.code === '23505') throw new Error('Pedido já solicitado. Aguarde antes de tentar novamente.'); console.error('br order reservation failed', inserted.error.code, inserted.error.message); throw new Error('Não foi possível registrar o pedido. Tente novamente.'); }
     const utm = data.utm ?? {};
     const metadata = Object.fromEntries(['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'sck'].filter(k => utm[k]).map(k => [k, utm[k]]));
     let payload: unknown;
@@ -80,7 +81,8 @@ export const createBrCard = createServerFn({ method: 'POST' })
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     // Reserve first; the order id is the idempotency key, so a retry never charges twice.
     const inserted = await supabaseAdmin.from('br_pix_orders').insert({ id: data.orderId, access_hash: hash, package_id: pkg.id, amount: pkg.amount, player_id: data.playerId, expires_at: new Date(Date.now() + 3600000).toISOString() });
-    if (inserted.error) throw new Error('Pedido já solicitado. Aguarde antes de tentar novamente.');
+    // Only a duplicate id means the order was already requested; any other failure reserved nothing and is retryable.
+    if (inserted.error) { if (inserted.error.code === '23505') throw new Error('Pedido já solicitado. Aguarde antes de tentar novamente.'); console.error('br order reservation failed', inserted.error.code, inserted.error.message); throw new Error('Não foi possível registrar o pedido. Tente novamente.'); }
     const utm = data.utm ?? {};
     const metadata = Object.fromEntries(['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'sck'].filter(k => utm[k]).map(k => [k, utm[k]]));
     let payload: unknown;
