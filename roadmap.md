@@ -10,4 +10,6 @@ Verificado: quiz completo, quatro preços e checkouts, imagens, telas desktop/ce
 # Cakto Pix
 - [x] Gerar Pix da Cakto dentro do checkout BR, com confirmação pela própria Cakto.
 - [x] Preencher os IDs das 4 ofertas da Cakto.
-- [ ] Diagnosticar e corrigir "O pagamento Pix está temporariamente indisponível" no ambiente acessado pelo usuário.
+- [x] Diagnosticar e corrigir "O pagamento Pix está temporariamente indisponível" no ambiente acessado pelo usuário.
+
+Verificado em 07/12/2026 no domínio publicado: a Cakto respondia 429 ao renovar o token em instâncias separadas; o token válido agora é compartilhado em tabela privada e o QR Code de R$ 29,90 foi gerado com status PENDING. Nenhum Pix foi pago.

@@ -1,6 +1,9 @@
 import { z } from 'zod';
 const API = 'https://api.cakto.com.br/public_api';
 let cached: { token: string; until: number } | null = null;
+export class CaktoTokenError extends Error {
+  constructor() { super('O pagamento Pix está temporariamente indisponível.'); this.name = 'CaktoTokenError'; }
+}
 
 // Cakto's token endpoint rejects a grant_type field, so the token is requested here directly.
 // A shared cache prevents separate server instances from hitting Cakto's token rate limit.
@@ -19,13 +22,13 @@ async function caktoToken() {
   const stored = await storedCaktoToken();
   if (stored) return stored;
   const id = process.env['CAKTO_CLIENT_ID']; const secret = process.env['CAKTO_CLIENT_SECRET'];
-  if (!id || !secret) throw new Error('O pagamento Pix está temporariamente indisponível.');
+  if (!id || !secret) throw new CaktoTokenError();
   const res = await fetch(`${API}/token/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: id, client_secret: secret }), signal: AbortSignal.timeout(20000) });
   if (!res.ok) {
     console.error(`Cakto token failed [${res.status}]`);
     // Another instance may have refreshed the shared token just before the rate-limit response.
     if (res.status === 429) { const refreshed = await storedCaktoToken(); if (refreshed) return refreshed; }
-    throw new Error('O pagamento Pix está temporariamente indisponível.');
+    throw new CaktoTokenError();
   }
   const data = z.object({ access_token: z.string().min(1), expires_in: z.number().optional() }).parse(await res.json());
   const expiresIn = data.expires_in ?? 3600;
