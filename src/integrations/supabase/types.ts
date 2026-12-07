@@ -14,6 +14,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      br_cakto_auth: {
+        Row: {
+          access_token: string
+          expires_at: string
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_token: string
+          expires_at: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          access_token?: string
+          expires_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       br_pix_orders: {
         Row: {
           access_hash: string

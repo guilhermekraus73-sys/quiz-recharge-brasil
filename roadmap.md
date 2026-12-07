@@ -9,4 +9,5 @@
 Verificado: quiz completo, quatro preços e checkouts, imagens, telas desktop/celular, CPF inválido, geração de QR Code e consulta PENDING na Freepay. Pagamento efetivo e entrega de CP não foram executados.
 # Cakto Pix
 - [x] Gerar Pix da Cakto dentro do checkout BR, com confirmação pela própria Cakto.
-- [ ] Preencher os IDs das 4 ofertas da Cakto (aguardando o usuário criar as ofertas).
+- [x] Preencher os IDs das 4 ofertas da Cakto.
+- [ ] Diagnosticar e corrigir "O pagamento Pix está temporariamente indisponível" no ambiente acessado pelo usuário.

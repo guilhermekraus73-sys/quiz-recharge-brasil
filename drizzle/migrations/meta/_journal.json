@@ -1,5 +1,13 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796673209768,
+      "tag": "0000_cache_cakto_access_token",
+      "breakpoints": true
+    }
+  ]
 }
