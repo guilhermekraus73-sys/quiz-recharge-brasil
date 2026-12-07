@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ChevronRight, Crosshair, Trophy, RefreshCw, Check, X } from 'lucide-react';
+import { ChevronRight, Crosshair, Trophy, RefreshCw, Check, Gift, Shield, Target, Users } from 'lucide-react';
+import { BannerSlider } from '@/components/BannerSlider';
 import { brQuestions, scoreBrAnswers } from '@/data/br-questions';
 import { BrLayout, brNavigate } from './BrLayout';
 import { cn } from '@/lib/utils';
@@ -25,13 +26,50 @@ export default function BrQuiz() {
       setSelected(null); setFeedback(false);
     }, 800);
   }
-  return <BrLayout page="quiz_br" cover={stage === 'intro'}><div className="mx-auto max-w-lg">
-    {stage === 'intro' && <section className="space-y-6 py-2 text-center animate-slide-up">
-      <p className="text-primary font-display text-xs">OPERAÇÃO ESPECIAL</p>
-      <h1 className="font-display text-3xl font-bold text-primary">DESAFIO COD MOBILE</h1>
-      <p className="text-muted-foreground text-lg">Supere o desafio e desbloqueie ofertas em pacotes de CP!</p>
-      <div className="border-y border-border py-5 text-left space-y-3"><h2 className="font-display font-semibold">Objetivo da missão</h2><p>Acerte pelo menos 70% das perguntas e resgate sua oferta.</p><p className="flex items-center gap-2 text-muted-foreground"><Crosshair className="size-4 text-primary" />10 perguntas sobre COD Mobile</p><p className="text-muted-foreground">Complete a missão e descubra sua pontuação.</p></div>
-      <Button onClick={() => setStage('playing')} className="btn-tactical h-auto min-h-12 w-full whitespace-normal py-4">COMEÇAR MISSÃO <ChevronRight /></Button>
+  return <BrLayout page="quiz_br" cover={false}><div className="mx-auto max-w-lg">
+    {stage === 'intro' && <section className="animate-slide-up">
+      <div className="relative">
+        <BannerSlider className="rounded-xl" pauseLabel="Pausar banner" playLabel="Reproduzir banner" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 rounded-b-xl bg-linear-to-b from-transparent to-background" />
+        <div className="absolute left-1/2 top-7 z-20 -translate-x-1/2">
+          <div className="flex items-center gap-2 whitespace-nowrap rounded-full border border-border bg-cod-dark/80 px-4 py-2 shadow-lg backdrop-blur-sm">
+            <span className="size-2 rounded-full bg-success" />
+            <Users className="size-4 text-muted-foreground" />
+            <span className="text-sm font-bold text-success">279</span>
+            <span className="text-sm text-muted-foreground">jogando agora</span>
+          </div>
+        </div>
+      </div>
+      <div className="card-military relative z-10 -mt-2 space-y-6 rounded-xl p-6">
+        <div className="text-center">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-md border border-primary/40 px-3 py-1">
+            <span className="size-1.5 rounded-full bg-primary" />
+            <span className="font-display text-xs font-semibold uppercase text-primary">Operação Especial</span>
+          </div>
+          <h1 className="font-display text-3xl font-bold text-gradient-gold glow-text mb-3 md:text-4xl">DESAFIO COD MOBILE</h1>
+          <p className="text-base text-muted-foreground">Supere o desafio e desbloqueie <span className="font-bold text-primary">bônus em dobro</span> em pacotes de CP!</p>
+        </div>
+        <div className="rounded-lg border border-primary/20 bg-cod-dark/50 p-4">
+          <div className="mb-2 flex items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/20"><Gift className="size-5 text-primary" /></div>
+            <h2 className="font-display font-semibold text-cod-text">Objetivo da Missão</h2>
+          </div>
+          <p className="text-sm text-cod-text">Acerte <span className="font-bold text-primary">70%+</span> e resgate sua oferta exclusiva!</p>
+        </div>
+        <div className="rounded-lg border border-border bg-cod-dark/50 p-4">
+          <div className="mb-3 flex items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-secondary/20"><Shield className="size-5 text-secondary" /></div>
+            <h2 className="font-display font-semibold text-cod-text">Relatório Tático</h2>
+          </div>
+          <ul className="space-y-2 text-sm text-muted-foreground">
+            <li className="flex items-start gap-2"><Crosshair className="mt-0.5 size-4 shrink-0 text-primary" /><span>10 perguntas sobre COD Mobile</span></li>
+            <li className="flex items-start gap-2"><Crosshair className="mt-0.5 size-4 shrink-0 text-primary" /><span>Complete a missão em menos de 2 minutos</span></li>
+            <li className="flex items-start gap-2"><Target className="mt-0.5 size-4 shrink-0 text-success" /><span>Oferta disponível por tempo limitado</span></li>
+          </ul>
+        </div>
+        <Button onClick={() => setStage('playing')} className="btn-tactical h-auto min-h-12 w-full whitespace-normal rounded-lg py-4 text-lg">COMEÇAR MISSÃO 🔥</Button>
+        <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground"><Users className="size-4" />+15.000 soldados já completaram</p>
+      </div>
     </section>}
     {stage === 'playing' && q && <section key={index} className="animate-fade-in">
       <div className="mb-4 flex justify-between text-sm"><span>Pergunta {index + 1} de 10</span><span className="text-primary">{score.correct * 100} XP</span></div>
