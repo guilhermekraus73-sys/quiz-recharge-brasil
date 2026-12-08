@@ -22,7 +22,8 @@ Verificado em 07/12/2026 no domínio publicado: a Cakto respondia 429 ao renovar
 # UTMify
 - [x] Enviar vendas confirmadas do Pix e cartão BR com as UTMs originais, sem duplicar notificações.
 - [x] Importar 4 vendas Cakto pagas em 08/12/2026 (R$ 159,60); a UTMify aceitou todas com as UTMs.
-- [ ] Conferir a exibição das 4 vendas no painel da UTMify (depende do acesso do usuário).
+- [x] Enviar 1 Pix Mercado Pago de R$ 29,90 pago em 08/12/2026; a UTMify aceitou com as UTMs.
+- [ ] Conferir a exibição das 5 vendas (R$ 189,50) no painel da UTMify (depende do acesso do usuário).
 # Pix pelo Mercado Pago
 - [x] Gerar o Pix do checkout BR pelo Mercado Pago, com confirmação por aviso e por consulta.
-- [ ] Pagamento real de teste (depende do usuário pagar um Pix).
+- [x] Pagamento real de R$ 29,90 confirmado no Mercado Pago e enviado à UTMify.

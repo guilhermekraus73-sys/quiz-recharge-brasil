@@ -112,7 +112,7 @@ export async function confirmMpPayment(paymentId: string): Promise<string | null
   await notifyUtmifySaleSafely({
     orderId: found.data.id, status, paymentMethod: 'pix',
     customer: {
-      name: [payer?.first_name, payer?.last_name].filter(Boolean).join(' '), email: payer?.email ?? '',
+      name: [payer?.first_name, payer?.last_name].filter(Boolean).join(' ') || 'Cliente Mercado Pago', email: payer?.email ?? '',
       phone, document: payer?.identification?.number ?? null,
     },
     ...(netInCents !== null && netInCents >= 0 && netInCents <= found.data.amount ? { gatewayFeeInCents: found.data.amount - netInCents } : {}),
