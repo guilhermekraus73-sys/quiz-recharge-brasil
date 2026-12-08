@@ -21,7 +21,8 @@ Verificado em 07/12/2026 no domínio publicado: a Cakto respondia 429 ao renovar
 - [x] Página do Método COD em `/` com 3 planos; quiz em espanhol movido para `/es`.
 # UTMify
 - [x] Enviar vendas confirmadas do Pix e cartão BR com as UTMs originais, sem duplicar notificações.
-- [ ] Conferir uma venda real no painel da UTMify (depende de um pagamento do usuário).
+- [x] Importar 4 vendas Cakto pagas em 08/12/2026 (R$ 159,60); a UTMify aceitou todas com as UTMs.
+- [ ] Conferir a exibição das 4 vendas no painel da UTMify (depende do acesso do usuário).
 # Pix pelo Mercado Pago
 - [x] Gerar o Pix do checkout BR pelo Mercado Pago, com confirmação por aviso e por consulta.
 - [ ] Pagamento real de teste (depende do usuário pagar um Pix).
