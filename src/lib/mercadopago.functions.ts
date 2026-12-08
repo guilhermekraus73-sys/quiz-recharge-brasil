@@ -29,7 +29,7 @@ export const createBrPix = createServerFn({ method: 'POST' })
       // Payer details go to Mercado Pago only; none are stored here.
       payload = await mpRequest('v1/payments', { method: 'POST', idempotencyKey: `pix-${data.orderId}-1`, body: {
         transaction_amount: pkg.amount / 100, payment_method_id: 'pix',
-        description: `${pkg.name}: ${pkg.cp} CP + ${pkg.bonus} CP bônus`,
+        description: 'Método COD',
         external_reference: data.orderId,
         notification_url: mpNotificationUrl(new URL(getRequest().url).hostname),
         date_of_expiration: mpExpiration(expires),
