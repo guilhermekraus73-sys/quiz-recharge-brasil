@@ -19,6 +19,7 @@ import { Route as BrIndexRouteImport } from './routes/br.index'
 import { Route as BrCheckoutRouteImport } from './routes/br.checkout'
 import { Route as BrIdentificarRouteImport } from './routes/br.identificar'
 import { Route as BrRecargaRouteImport } from './routes/br.recarga'
+import { Route as ApiPublicMercadopagoWebhookRouteImport } from './routes/api.public.mercadopago-webhook'
 import { Route as ApiPublicFreepayWebhookRouteImport } from './routes/api.public.freepay.webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -71,6 +72,12 @@ const BrRecargaRoute = BrRecargaRouteImport.update({
   path: '/recarga',
   getParentRoute: () => BrRoute,
 } as any)
+const ApiPublicMercadopagoWebhookRoute =
+  ApiPublicMercadopagoWebhookRouteImport.update({
+    id: '/api/public/mercadopago-webhook',
+    path: '/api/public/mercadopago-webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicFreepayWebhookRoute = ApiPublicFreepayWebhookRouteImport.update({
   id: '/api/public/freepay/webhook',
   path: '/api/public/freepay/webhook',
@@ -88,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/br/identificar': typeof BrIdentificarRoute
   '/br/recarga': typeof BrRecargaRoute
   '/br/': typeof BrIndexRoute
+  '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/api/public/freepay/webhook': typeof ApiPublicFreepayWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -100,6 +108,7 @@ export interface FileRoutesByTo {
   '/br/identificar': typeof BrIdentificarRoute
   '/br/recarga': typeof BrRecargaRoute
   '/br': typeof BrIndexRoute
+  '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/api/public/freepay/webhook': typeof ApiPublicFreepayWebhookRoute
 }
 export interface FileRoutesById {
@@ -114,6 +123,7 @@ export interface FileRoutesById {
   '/br/identificar': typeof BrIdentificarRoute
   '/br/recarga': typeof BrRecargaRoute
   '/br/': typeof BrIndexRoute
+  '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/api/public/freepay/webhook': typeof ApiPublicFreepayWebhookRoute
 }
 export interface FileRouteTypes {
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/br/identificar'
     | '/br/recarga'
     | '/br/'
+    | '/api/public/mercadopago-webhook'
     | '/api/public/freepay/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/br/identificar'
     | '/br/recarga'
     | '/br'
+    | '/api/public/mercadopago-webhook'
     | '/api/public/freepay/webhook'
   id:
     | '__root__'
@@ -154,6 +166,7 @@ export interface FileRouteTypes {
     | '/br/identificar'
     | '/br/recarga'
     | '/br/'
+    | '/api/public/mercadopago-webhook'
     | '/api/public/freepay/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -164,6 +177,7 @@ export interface RootRouteChildren {
   IdentificarRoute: typeof IdentificarRoute
   QuizRoute: typeof QuizRoute
   RechargeRoute: typeof RechargeRoute
+  ApiPublicMercadopagoWebhookRoute: typeof ApiPublicMercadopagoWebhookRoute
   ApiPublicFreepayWebhookRoute: typeof ApiPublicFreepayWebhookRoute
 }
 
@@ -239,6 +253,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BrRecargaRouteImport
       parentRoute: typeof BrRoute
     }
+    '/api/public/mercadopago-webhook': {
+      id: '/api/public/mercadopago-webhook'
+      path: '/api/public/mercadopago-webhook'
+      fullPath: '/api/public/mercadopago-webhook'
+      preLoaderRoute: typeof ApiPublicMercadopagoWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/freepay/webhook': {
       id: '/api/public/freepay/webhook'
       path: '/api/public/freepay/webhook'
@@ -272,6 +293,7 @@ const rootRouteChildren: RootRouteChildren = {
   IdentificarRoute: IdentificarRoute,
   QuizRoute: QuizRoute,
   RechargeRoute: RechargeRoute,
+  ApiPublicMercadopagoWebhookRoute: ApiPublicMercadopagoWebhookRoute,
   ApiPublicFreepayWebhookRoute: ApiPublicFreepayWebhookRoute,
 }
 export const routeTree = rootRouteImport

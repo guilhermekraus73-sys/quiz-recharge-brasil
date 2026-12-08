@@ -19,3 +19,6 @@ Verificado em 07/12/2026 no domínio publicado: a Cakto respondia 429 ao renovar
 - [x] Ligar os pacotes de US$ 29,90 e US$ 35,00 do /recharge ao checkout em dólar da Cakto.
 # Método COD
 - [x] Página do Método COD em `/` com 3 planos; quiz em espanhol movido para `/es`.
+# Pix pelo Mercado Pago
+- [x] Gerar o Pix do checkout BR pelo Mercado Pago, com confirmação por aviso e por consulta.
+- [ ] Pagamento real de teste (depende do usuário pagar um Pix).

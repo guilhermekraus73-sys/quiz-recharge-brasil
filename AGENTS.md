@@ -14,8 +14,10 @@
 - Guest Pix orders are private service-role records protected by hashed random access capabilities; persist no payer CPF, phone, or email locally.
 - Freepay payment updates must be verified through its authenticated transaction lookup, including exact ID and amount, because its documented webhooks have no signature.
 - Reserve each checkout request before contacting Freepay and retain uncertain reservations to avoid duplicate payment creation.
-- Brazilian Pix uses the Cakto API with project secrets and a self-managed token request, because Cakto's token endpoint rejects the grant_type field that the connector flow sends; a package without a Cakto offer ID falls back to its external checkout link.
+- Brazilian card payments (and legacy Pix orders) use the Cakto API with project secrets and a self-managed token request, because Cakto's token endpoint rejects the grant_type field that the connector flow sends; a package without a Cakto offer ID falls back to its external checkout link.
 - Brazilian card payments tokenize in the browser with the Cakto SDK and are confirmed via the Cakto order lookup; raw card data never reaches the server.
 - The USD `/recharge` packages added after the original four link to hosted Cakto international checkout offers (a separate USD Cakto product), because the storefront has no Shopify variants for them.
 - `/` is the Portuguese "Método COD" guide landing page; the Spanish quiz funnel entry lives at `/es`, so campaigns for each audience keep separate entry URLs.
 - Método COD plans derive price and checkout link from the BR package catalog (`src/data/metodo-plans.ts`), so plan prices cannot drift from the Cakto offers.
+- Brazilian Pix is created through the Mercado Pago connector gateway (`src/lib/mercadopago.*`); cards and Pix orders created earlier stay on Cakto, told apart by the `mp:` prefix on `provider_id`, so no schema change was needed.
+- Mercado Pago notifications are unsigned triggers: the webhook and the checkout poll both call `confirmMpPayment`, which re-fetches the payment and checks order id, amount, BRL and Pix before marking it paid.

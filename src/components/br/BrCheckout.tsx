@@ -6,7 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Copy, CheckCircle2, CreditCard, Loader2, QrCode, ArrowLeft, RefreshCw, LockKeyhole } from 'lucide-react';
 import { getBrPackage, formatBRL, formatCP } from '@/data/br-packages';
 import { checkoutSchema } from '@/lib/br-checkout-schema';
-import { createBrPix, checkBrPix, createBrCard, getCaktoSdkConfig } from '@/lib/cakto.functions';
+import { createBrCard, getCaktoSdkConfig } from '@/lib/cakto.functions';
+import { createBrPix, checkBrPix } from '@/lib/mercadopago.functions';
 import { BrLayout, brNavigate } from './BrLayout';
 import box from '@/assets/cp-box-2x.png';
 
