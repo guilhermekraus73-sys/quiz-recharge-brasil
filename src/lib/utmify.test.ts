@@ -43,7 +43,10 @@ describe('UTMify sale reporting', () => {
     assert.equal(utmifyStatus('REFUSED'), 'refused');
     assert.equal(utmifyStatus('REFUNDED'), 'refunded');
     assert.equal(utmifyStatus('CHARGEBACK'), 'chargedback');
-    assert.equal(utmifyStatus('PENDING'), null);
+    assert.equal(utmifyStatus('PENDING'), 'waiting_payment');
+    const waiting = buildUtmifyPayload({ order: { ...order, paid_at: null }, customer, paymentMethod: 'pix', status: 'waiting_payment' });
+    assert.equal(waiting.status, 'waiting_payment');
+    assert.equal(waiting.approvedDate, null);
     assert.equal(utmifyStatus('EXPIRED'), null);
   });
   it('formats dates in UTC and rejects invalid dates', () => {

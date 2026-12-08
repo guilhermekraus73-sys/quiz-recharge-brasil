@@ -45,6 +45,9 @@ export const createBrPix = createServerFn({ method: 'POST' })
     const code = mpPixCode(result);
     const saved = await supabaseAdmin.from('br_pix_orders').update({ provider_id: mpProviderId(result.id), pix_code: code, status: 'PENDING', updated_at: new Date().toISOString() }).eq('id', data.orderId).eq('access_hash', hash);
     if (saved.error) throw new Error('A cobrança foi solicitada, mas não pôde ser salva. Não tente gerar outro Pix.');
+    // A generated Pix is reported as awaiting payment; buyer details come from this request and are not stored.
+    const { notifyUtmifySaleSafely } = await import('./utmify.server');
+    await notifyUtmifySaleSafely({ orderId: data.orderId, status: 'PENDING', paymentMethod: 'pix', customer: { name: data.name, email: data.email, phone: data.phone, document: data.cpf } });
     if (!code) throw new Error('O Mercado Pago não retornou o código Pix. Aguarde e consulte o pedido antes de tentar novamente.');
     return { orderId: data.orderId, code, status: 'PENDING', amount: pkg.amount, expiresAt: expires.toISOString() };
   });
@@ -85,7 +88,8 @@ export const checkBrPix = createServerFn({ method: 'POST' })
     if (saved.error) throw new Error('Não foi possível atualizar o pagamento.');
     const gatewayFeeInCents = caktoFeeInCents(provider);
     const { notifyUtmifySaleSafely } = await import('./utmify.server');
-    await notifyUtmifySaleSafely({
+    // Awaiting-payment is reported once, when the Pix is generated, not on every poll.
+    if (status !== 'PENDING') await notifyUtmifySaleSafely({
       orderId: order.id, status, customer: caktoCustomer(provider), paymentMethod: order.pix_code ? 'pix' : 'credit_card',
       ...(gatewayFeeInCents !== undefined ? { gatewayFeeInCents } : {}),
     });

@@ -10,7 +10,7 @@ export type UtmifyCustomer = {
   document: string | null;
 };
 
-type SaleStatus = 'paid' | 'refused' | 'refunded' | 'chargedback';
+type SaleStatus = 'waiting_payment' | 'paid' | 'refused' | 'refunded' | 'chargedback';
 type TrackedOrder = {
   id: string;
   package_id: number;
@@ -23,6 +23,7 @@ type TrackedOrder = {
 };
 
 export function utmifyStatus(status: string): SaleStatus | null {
+  if (status === 'PENDING') return 'waiting_payment';
   if (status === 'PAID') return 'paid';
   if (status === 'REFUSED') return 'refused';
   if (status === 'REFUNDED') return 'refunded';

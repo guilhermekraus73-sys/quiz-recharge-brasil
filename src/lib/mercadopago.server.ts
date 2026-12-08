@@ -109,7 +109,7 @@ export async function confirmMpPayment(paymentId: string): Promise<string | null
   const net = payment.transaction_details?.net_received_amount;
   const netInCents = typeof net === 'number' ? Math.round(net * 100) : null;
   const { notifyUtmifySaleSafely } = await import('./utmify.server');
-  await notifyUtmifySaleSafely({
+  if (status !== 'PENDING') await notifyUtmifySaleSafely({
     orderId: found.data.id, status, paymentMethod: 'pix',
     customer: {
       name: [payer?.first_name, payer?.last_name].filter(Boolean).join(' ') || 'Cliente Mercado Pago', email: payer?.email ?? '',
