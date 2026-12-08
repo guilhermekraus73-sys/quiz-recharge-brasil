@@ -10,13 +10,13 @@ export const createBrCard = createServerFn({ method: 'POST' })
   .inputValidator(input => cardCheckoutSchema.parse(input))
   .handler(async ({ data }) => {
     setResponseHeader('Cache-Control', 'no-store');
-    const { accessHash, caktoRequest, caktoCardSchema, caktoOrderSchema, verifiedCaktoStatus, CaktoTokenError } = await import('./cakto.server');
+    const { accessHash, caktoRequest, caktoCardSchema, caktoOrderSchema, verifiedCaktoStatus, caktoFeeInCents, CaktoTokenError } = await import('./cakto.server');
     const pkg = getBrPackage(data.packageId);
     if (!pkg.caktoOfferId) throw new Error('Este pacote ainda não está disponível para cartão.');
     const hash = await accessHash(data.token);
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     // Reserve first; the order id is the idempotency key, so a retry never charges twice.
-    const inserted = await supabaseAdmin.from('br_pix_orders').insert({ id: data.orderId, access_hash: hash, package_id: pkg.id, amount: pkg.amount, player_id: data.playerId, expires_at: new Date(Date.now() + 3600000).toISOString() });
+    const inserted = await supabaseAdmin.from('br_pix_orders').insert({ id: data.orderId, access_hash: hash, package_id: pkg.id, amount: pkg.amount, player_id: data.playerId, expires_at: new Date(Date.now() + 3600000).toISOString(), utm: data.utm ?? {} });
     // Only a duplicate id means the order was already requested; any other failure reserved nothing and is retryable.
     if (inserted.error) { if (inserted.error.code === '23505') throw new Error('Pedido já solicitado. Aguarde antes de tentar novamente.'); console.error('br order reservation failed', inserted.error.code, inserted.error.message); throw new Error('Não foi possível registrar o pedido. Tente novamente.'); }
     const utm = data.utm ?? {};
@@ -37,11 +37,22 @@ export const createBrCard = createServerFn({ method: 'POST' })
     }
     const result = caktoCardSchema.parse(payload);
     let status = 'REFUSED';
+    let paidAt: string | null = null;
+    let gatewayFeeInCents: number | undefined;
     if (result.status === 'paid') {
       // Confirm against Cakto's own order record before trusting "paid".
       const provider = caktoOrderSchema.parse(await caktoRequest(`/orders/${encodeURIComponent(result.id)}/`));
       status = verifiedCaktoStatus(provider, { provider_id: result.id, amount: pkg.amount, expires_at: null }, 'credit_card');
+      paidAt = provider.paidAt ?? new Date().toISOString();
+      gatewayFeeInCents = caktoFeeInCents(provider);
     }
-    await supabaseAdmin.from('br_pix_orders').update({ provider_id: result.id, status, updated_at: new Date().toISOString() }).eq('id', data.orderId).eq('access_hash', hash);
+    const updatedAt = new Date().toISOString();
+    await supabaseAdmin.from('br_pix_orders').update({ provider_id: result.id, status, updated_at: updatedAt, ...(paidAt ? { paid_at: paidAt } : {}) }).eq('id', data.orderId).eq('access_hash', hash);
+    const { notifyUtmifySaleSafely } = await import('./utmify.server');
+    await notifyUtmifySaleSafely({
+      orderId: data.orderId, status, paymentMethod: 'credit_card',
+      customer: { name: data.name, email: data.email, phone: data.phone, document: data.cpf },
+      ...(gatewayFeeInCents !== undefined ? { gatewayFeeInCents } : {}),
+    });
     return { orderId: data.orderId, code: null, status, amount: pkg.amount, expiresAt: null };
   });

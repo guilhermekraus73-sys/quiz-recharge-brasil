@@ -20,7 +20,7 @@ export const createBrPix = createServerFn({ method: 'POST' })
     }
     // Reserve before contacting Mercado Pago; the idempotency key is built from the order id.
     const expires = new Date(Date.now() + 3600000);
-    const inserted = await supabaseAdmin.from('br_pix_orders').insert({ id: data.orderId, access_hash: hash, package_id: pkg.id, amount: pkg.amount, player_id: data.playerId, expires_at: expires.toISOString() });
+    const inserted = await supabaseAdmin.from('br_pix_orders').insert({ id: data.orderId, access_hash: hash, package_id: pkg.id, amount: pkg.amount, player_id: data.playerId, expires_at: expires.toISOString(), utm: data.utm ?? {} });
     // Only a duplicate id means the order was already requested; any other failure reserved nothing and is retryable.
     if (inserted.error) { if (inserted.error.code === '23505') throw new Error('Pedido já solicitado. Aguarde antes de tentar novamente.'); console.error('br order reservation failed', inserted.error.code, inserted.error.message); throw new Error('Não foi possível registrar o pedido. Tente novamente.'); }
     const [firstName, ...rest] = data.name.trim().split(/\s+/);
@@ -57,11 +57,10 @@ export const checkBrPix = createServerFn({ method: 'POST' })
     const { accessHash, mpRequest, mpSearchSchema, mpPixCode, mpProviderId, confirmMpPayment } = await import('./mercadopago.server');
     const hash = await accessHash(data.token);
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const result = await supabaseAdmin.from('br_pix_orders').select('id,amount,provider_id,pix_code,status,expires_at').eq('id', data.orderId).eq('access_hash', hash).maybeSingle();
+    const result = await supabaseAdmin.from('br_pix_orders').select('id,amount,provider_id,pix_code,status,expires_at,paid_at,refunded_at').eq('id', data.orderId).eq('access_hash', hash).maybeSingle();
     if (result.error || !result.data) throw new Error('Pedido não encontrado ou acesso não autorizado.');
     const order = result.data;
     const view = (status: string, code = order.pix_code) => ({ orderId: order.id, code, status, amount: order.amount, expiresAt: order.expires_at });
-    if (order.status === 'PAID') return view('PAID');
     if (!order.provider_id) {
       if (order.status === 'ERROR') return view('ERROR', null);
       // The answer to the create request may have been lost: look the charge up by the order id.
@@ -74,10 +73,21 @@ export const checkBrPix = createServerFn({ method: 'POST' })
       return view((await confirmMpPayment(String(payment.id))) ?? 'PENDING', code);
     }
     if (order.provider_id.startsWith('mp:')) return view((await confirmMpPayment(order.provider_id.slice(3))) ?? order.status);
-    const { caktoRequest, caktoOrderSchema, verifiedCaktoStatus } = await import('./cakto.server');
+    const { caktoRequest, caktoOrderSchema, verifiedCaktoStatus, caktoCustomer, caktoFeeInCents } = await import('./cakto.server');
     const provider = caktoOrderSchema.parse(await caktoRequest(`/orders/${encodeURIComponent(order.provider_id)}/`));
     const status = verifiedCaktoStatus(provider, order, order.pix_code ? 'pix' : 'credit_card');
-    const saved = await supabaseAdmin.from('br_pix_orders').update({ status, updated_at: new Date().toISOString() }).eq('id', order.id);
+    const now = new Date().toISOString();
+    const saved = await supabaseAdmin.from('br_pix_orders').update({
+      status, updated_at: now,
+      ...(status === 'PAID' ? { paid_at: provider.paidAt ?? order.paid_at ?? now } : {}),
+      ...(status === 'REFUNDED' || status === 'CHARGEBACK' ? { refunded_at: provider.refundedAt ?? order.refunded_at ?? now } : {}),
+    }).eq('id', order.id);
     if (saved.error) throw new Error('Não foi possível atualizar o pagamento.');
+    const gatewayFeeInCents = caktoFeeInCents(provider);
+    const { notifyUtmifySaleSafely } = await import('./utmify.server');
+    await notifyUtmifySaleSafely({
+      orderId: order.id, status, customer: caktoCustomer(provider), paymentMethod: order.pix_code ? 'pix' : 'credit_card',
+      ...(gatewayFeeInCents !== undefined ? { gatewayFeeInCents } : {}),
+    });
     return view(status);
   });

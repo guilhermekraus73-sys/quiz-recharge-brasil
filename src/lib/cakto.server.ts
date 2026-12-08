@@ -58,7 +58,29 @@ export async function caktoRequest(path: string, body?: object, idempotencyKey?:
 }
 
 export const caktoPixSchema = z.object({ id: z.string().min(1), pix: z.object({ qrCode: z.string().min(1), expirationDate: z.string().nullable().optional() }).passthrough() }).passthrough();
-export const caktoOrderSchema = z.object({ id: z.string().min(1), status: z.string(), baseAmount: z.string().nullable().optional(), amount: z.string().nullable().optional(), currency: z.string().optional(), paymentMethod: z.string().nullable().optional() }).passthrough();
+export const caktoOrderSchema = z.object({
+  id: z.string().min(1), status: z.string(),
+  baseAmount: z.string().nullable().optional(), amount: z.string().nullable().optional(), currency: z.string().optional(), paymentMethod: z.string().nullable().optional(),
+  paidAt: z.string().nullable().optional(), refundedAt: z.string().nullable().optional(), fees: z.string().nullable().optional(),
+  customer: z.object({
+    name: z.string().nullable().optional(), email: z.string().nullable().optional(), phone: z.string().nullable().optional(), docNumber: z.string().nullable().optional(),
+  }).passthrough().nullable().optional(),
+}).passthrough();
+
+export function caktoCustomer(provider: z.infer<typeof caktoOrderSchema>) {
+  return {
+    name: provider.customer?.name ?? '',
+    email: provider.customer?.email ?? '',
+    phone: provider.customer?.phone ?? null,
+    document: provider.customer?.docNumber ?? null,
+  };
+}
+
+export function caktoFeeInCents(provider: z.infer<typeof caktoOrderSchema>) {
+  if (provider.fees == null) return undefined;
+  const fee = Math.round(Number(provider.fees) * 100);
+  return Number.isInteger(fee) && fee >= 0 ? fee : undefined;
+}
 
 const STATUS: Record<string, string> = {
   waiting_payment: 'PENDING', processing: 'PENDING', authorized: 'PENDING', retrying: 'PENDING', scheduled: 'PENDING',

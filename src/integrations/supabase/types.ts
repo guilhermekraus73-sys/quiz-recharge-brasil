@@ -44,11 +44,14 @@ export type Database = {
           expires_at: string | null
           id: string
           package_id: number
+          paid_at: string | null
           pix_code: string | null
           player_id: string
           provider_id: string | null
+          refunded_at: string | null
           status: string
           updated_at: string
+          utm: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
@@ -58,11 +61,14 @@ export type Database = {
           expires_at?: string | null
           id: string
           package_id: number
+          paid_at?: string | null
           pix_code?: string | null
           player_id: string
           provider_id?: string | null
+          refunded_at?: string | null
           status?: string
           updated_at?: string
+          utm?: NonNullable<Json>
         }
         Update: {
           access_hash?: string
@@ -71,13 +77,43 @@ export type Database = {
           expires_at?: string | null
           id?: string
           package_id?: number
+          paid_at?: string | null
           pix_code?: string | null
           player_id?: string
           provider_id?: string | null
+          refunded_at?: string | null
           status?: string
           updated_at?: string
+          utm?: NonNullable<Json>
         }
         Relationships: []
+      }
+      br_utmify_notifications: {
+        Row: {
+          created_at: string
+          order_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          order_id: string
+          status: string
+        }
+        Update: {
+          created_at?: string
+          order_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "br_utmify_notifications_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "br_pix_orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

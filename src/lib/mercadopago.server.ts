@@ -42,6 +42,13 @@ export const mpPaymentSchema = z.object({
   transaction_amount: z.number().nullable().optional(), currency_id: z.string().nullable().optional(),
   payment_method_id: z.string().nullable().optional(), external_reference: z.string().nullable().optional(),
   date_of_expiration: z.string().nullable().optional(),
+  date_approved: z.string().nullable().optional(), date_last_updated: z.string().nullable().optional(),
+  payer: z.object({
+    email: z.string().nullable().optional(), first_name: z.string().nullable().optional(), last_name: z.string().nullable().optional(),
+    phone: z.object({ area_code: z.string().nullable().optional(), number: z.string().nullable().optional() }).passthrough().nullable().optional(),
+    identification: z.object({ number: z.string().nullable().optional() }).passthrough().nullable().optional(),
+  }).passthrough().nullable().optional(),
+  transaction_details: z.object({ net_received_amount: z.number().nullable().optional() }).passthrough().nullable().optional(),
   point_of_interaction: z.object({ transaction_data: z.object({ qr_code: z.string().nullable().optional() }).passthrough().nullable().optional() }).passthrough().nullable().optional(),
 }).passthrough();
 export type MpPayment = z.infer<typeof mpPaymentSchema>;
@@ -84,11 +91,32 @@ export async function confirmMpPayment(paymentId: string): Promise<string | null
   if (found.error) throw new Error('Não foi possível consultar o pedido.');
   if (!found.data) return null;
   const status = verifiedMpStatus(payment, found.data);
-  if (!status || status === found.data.status) return status ?? found.data.status;
-  const update = supabaseAdmin.from('br_pix_orders').update({ status, ...(status === 'PAID' ? { provider_id: mpProviderId(payment.id) } : {}), updated_at: new Date().toISOString() }).eq('id', found.data.id);
-  // A paid order is only changed by a refund or chargeback of that same payment.
-  const saved = await (status === 'PAID' ? update.neq('status', 'PAID') : update.eq('provider_id', mpProviderId(payment.id)));
-  if (saved.error) throw new Error('Não foi possível atualizar o pagamento.');
+  if (!status) return null;
+  if (status !== found.data.status) {
+    const now = new Date().toISOString();
+    const update = supabaseAdmin.from('br_pix_orders').update({
+      status,
+      ...(status === 'PAID' ? { provider_id: mpProviderId(payment.id), paid_at: payment.date_approved ?? now } : {}),
+      ...(status === 'REFUNDED' || status === 'CHARGEBACK' ? { refunded_at: payment.date_last_updated ?? now } : {}),
+      updated_at: now,
+    }).eq('id', found.data.id);
+    // A paid order is only changed by a refund or chargeback of that same payment.
+    const saved = await (status === 'PAID' ? update.neq('status', 'PAID') : update.eq('provider_id', mpProviderId(payment.id)));
+    if (saved.error) throw new Error('Não foi possível atualizar o pagamento.');
+  }
+  const payer = payment.payer;
+  const phone = [payer?.phone?.area_code, payer?.phone?.number].filter(Boolean).join('') || null;
+  const net = payment.transaction_details?.net_received_amount;
+  const netInCents = typeof net === 'number' ? Math.round(net * 100) : null;
+  const { notifyUtmifySaleSafely } = await import('./utmify.server');
+  await notifyUtmifySaleSafely({
+    orderId: found.data.id, status, paymentMethod: 'pix',
+    customer: {
+      name: [payer?.first_name, payer?.last_name].filter(Boolean).join(' '), email: payer?.email ?? '',
+      phone, document: payer?.identification?.number ?? null,
+    },
+    ...(netInCents !== null && netInCents >= 0 && netInCents <= found.data.amount ? { gatewayFeeInCents: found.data.amount - netInCents } : {}),
+  });
   return status;
 }
 export { accessHash } from './freepay.server';

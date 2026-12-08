@@ -15,6 +15,13 @@
       "when": 1796678930969,
       "tag": "0001_allow_all_br_packages",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796743621181,
+      "tag": "0002_add_utmify_sales_tracking",
+      "breakpoints": true
     }
   ]
 }
