@@ -13,11 +13,17 @@ describe('Pix safeguards', () => {
     assert.equal(checkoutSchema.safeParse({ packageId: 5 }).success, false);
   });
   it('requires provider-confirmed exact transaction and amount', () => {
-    const order = { provider_id: 'transaction-1', amount: 2990 };
+    const order = { provider_id: 'fp:transaction-1', amount: 2990 };
     assert.equal(verifiedPaymentStatus({ id: 'transaction-1', amount: 2990, status: 'PAID', payment_method: 'pix' }, order), 'PAID');
     assert.throws(() => verifiedPaymentStatus({ id: 'transaction-1', amount: 1, status: 'PAID' }, order));
     assert.throws(() => verifiedPaymentStatus({ id: 'different', amount: 2990, status: 'PAID' }, order));
     assert.throws(() => verifiedPaymentStatus({ id: 'transaction-1', amount: 2990, status: 'PAID', payment_method: 'credit_card' }, order));
+  });
+  it('expires an unpaid Pix past its validity and reads a nested Pix code', () => {
+    const order = { provider_id: 'fp:t', amount: 2990, expires_at: '2000-01-01T00:00:00Z' };
+    assert.equal(verifiedPaymentStatus({ id: 't', amount: 2990, status: 'PENDING' }, order), 'EXPIRED');
+    assert.equal(verifiedPaymentStatus({ id: 't', amount: 2990, status: 'PAID' }, order), 'PAID');
+    assert.equal(extractPixCode({ qrcode: { url: 'https://example.com/qr.png', emv: '000201-nested' } }), '000201-nested');
   });
   it('never treats an image URL as Pix copy-and-paste', () => {
     assert.equal(extractPixCode({ qr_code: '000201-test', qr_code_url: 'https://example.com/qr.png' }), '000201-test');

@@ -1,9 +1,7 @@
 import { z } from 'zod';
+import { publicWebhookUrl } from './br-hosts.server';
 
 const GATEWAY_URL = 'https://connector-gateway.lovable.dev/mercadopago';
-const PROJECT_HOST = 'project--0775c19b-fc98-4b25-a85f-fbf0470081d3';
-const PUBLIC_HOSTS = ['blackopspoints.online', 'www.blackopspoints.online', 'quiz-recharge-brasil.lovable.app', `${PROJECT_HOST}.lovable.app`];
-
 export class MpError extends Error {
   constructor(public status: number, message: string) { super(message); this.name = 'MpError'; }
 }
@@ -26,11 +24,7 @@ export async function mpRequest(path: string, init: { method?: string; body?: un
   return JSON.parse(raw) as unknown;
 }
 
-/** Mercado Pago only accepts a public https URL; previews use the stable dev host. */
-export function mpNotificationUrl(requestHost: string) {
-  const host = PUBLIC_HOSTS.includes(requestHost.toLowerCase()) ? PROJECT_HOST : `${PROJECT_HOST}-dev`;
-  return `https://${host}.lovable.app/api/public/mercadopago-webhook`;
-}
+export const mpNotificationUrl = (requestHost: string) => publicWebhookUrl(requestHost, '/api/public/mercadopago-webhook');
 
 /** Mercado Pago expects the expiry written with an explicit offset, e.g. 2026-10-05T19:13:57.000-03:00. */
 export function mpExpiration(at: Date) {

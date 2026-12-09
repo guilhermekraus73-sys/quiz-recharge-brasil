@@ -6,7 +6,7 @@ export const brPackages = [
   { id: 5, name: 'LENDÁRIO', emoji: '⚡', cp: 15000, bonus: 15000, amount: 10990, boxes: 225, badge: '', badgeIcon: '', caktoOfferId: 'p2iv5ae' as string, checkoutUrl: 'https://pay.kirvano.com/ac815c4c-d786-44c0-8d5e-2dc584d39b06' },
   { id: 6, name: 'SUPREMO', emoji: '💎', cp: 20000, bonus: 20000, amount: 12990, boxes: 350, badge: 'VALOR MÁXIMO', badgeIcon: '💎', caktoOfferId: '36z7f65' as string, checkoutUrl: 'https://pay.kirvano.com/8423c462-aa7c-406d-8ead-714a1b41200b' },
 ] as const;
-// Recharge buttons use checkoutUrl; Cakto offer IDs remain for the existing integrated checkout and Método COD plans.
+// Recharge buttons open the site checkout; checkoutUrl keeps each package's Kirvano link as an unused alternative.
 
 export function getBrPackage(id: number) {
   const pkg = brPackages.find((item) => item.id === id);

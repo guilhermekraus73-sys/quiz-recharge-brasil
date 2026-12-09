@@ -13,14 +13,14 @@
 - Brazilian checkout prices come from the shared server-validated catalog, never customer-supplied amounts, to prevent payment tampering.
 - Guest Pix orders are private service-role records protected by hashed random access capabilities; persist no payer CPF, phone, or email locally.
 - Freepay payment updates must be verified through its authenticated transaction lookup, including exact ID and amount, because its documented webhooks have no signature.
-- Reserve each checkout request before contacting Freepay and retain uncertain reservations to avoid duplicate payment creation.
+- Reserve each checkout request before contacting Freepay and retain uncertain reservations (5xx/timeouts) to avoid duplicate payment creation; only a Freepay refusal (4xx) frees the order for a retry.
 - Brazilian card payments (and legacy Pix orders) use the Cakto API with project secrets and a self-managed token request, because Cakto's token endpoint rejects the grant_type field that the connector flow sends; a package without a Cakto offer ID falls back to its external checkout link.
 - Brazilian card payments tokenize in the browser with the Cakto SDK and are confirmed via the Cakto order lookup; raw card data never reaches the server.
 - The USD `/recharge` packages added after the original four link to hosted Cakto international checkout offers (a separate USD Cakto product), because the storefront has no Shopify variants for them.
 - `/` is the Portuguese "Método COD" guide landing page; the Spanish quiz funnel entry lives at `/es`, so campaigns for each audience keep separate entry URLs.
 - Método COD plans derive price and checkout link from the BR package catalog (`src/data/metodo-plans.ts`), so plan prices cannot drift from the Cakto offers.
 - Generated BR Pix (awaiting payment, sent once at creation) and confirmed BR Pix and card sales are reported to UTMify, the latter from verified provider responses; campaign parameters are stored on the order, while payer contact details and documents are passed through without local persistence.
-- Brazilian Pix is created through the Mercado Pago connector gateway (`src/lib/mercadopago.*`); cards and Pix orders created earlier stay on Cakto, told apart by the `mp:` prefix on `provider_id`, so no schema change was needed.
+- Brazilian Pix is created through the Freepay API (`src/lib/freepay.*`, Basic Auth from project secrets, either key order accepted because this account authenticates reversed); `provider_id` prefixes tell providers apart (`fp:` Freepay, `mp:` earlier Mercado Pago Pix, none = Cakto cards and oldest Pix), so no schema change was needed.
 - Mercado Pago notifications are unsigned triggers: the webhook and the checkout poll both call `confirmMpPayment`, which re-fetches the payment and checks order id, amount, BRL and Pix before marking it paid.
 
-- BR recharge purchase buttons always use the catalog external checkout URL with shared UTM forwarding; keep integrated payment handlers and Método COD offer links separate so this storefront switch does not alter those flows.
+- BR recharge purchase buttons open the integrated `/br/checkout`; the catalog keeps the Kirvano `checkoutUrl` only as an unused alternative, and Método COD offer links stay separate.
