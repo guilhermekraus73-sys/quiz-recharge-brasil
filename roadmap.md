@@ -27,3 +27,7 @@ Verificado em 07/12/2026 no domínio publicado: a Cakto respondia 429 ao renovar
 # Pix pelo Mercado Pago
 - [x] Gerar o Pix do checkout BR pelo Mercado Pago, com confirmação por aviso e por consulta.
 - [x] Pagamento real de R$ 29,90 confirmado no Mercado Pago e enviado à UTMify.
+# Pix pela Freepay (API direta)
+- [ ] Receber a Public Key e a Secret Key da Freepay (aguarda o usuário escolher como informar).
+- [ ] Gerar e confirmar o Pix do checkout BR pela API da Freepay (Basic Auth), mantendo cartão na Cakto e avisos à UTMify.
+- [ ] Voltar os botões de /br/recarga para o checkout do site (confirmado pelo usuário; só depois das chaves, para não interromper as vendas).
