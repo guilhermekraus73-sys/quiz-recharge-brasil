@@ -52,6 +52,7 @@ export const providerTransactionSchema = z.object({
   id: z.string().min(1), amount: z.number(), status: z.string(),
   payment_method: z.string().nullable().optional(), pix: z.record(z.unknown()).nullable().optional(),
   paid_at: z.string().nullable().optional(), customer: buyerSchema.nullable().optional(), metadata: z.unknown().optional(),
+  fee_details: z.object({ total_fee: z.number().nullable().optional() }).passthrough().nullable().optional(),
 }).passthrough();
 export type FreepayTransaction = z.infer<typeof providerTransactionSchema>;
 
@@ -70,10 +71,24 @@ export async function accessHash(token: string) {
   return Array.from(new Uint8Array(digest), v => v.toString(16).padStart(2, '0')).join('');
 }
 
+/** Freepay creates in cents but its lookup answers in reais (29.9), so the stored price may match either way. */
+export const freepayAmountMatches = (amount: number, cents: number) => amount === cents || Math.round(amount * 100) === cents;
+/** Freepay dates carry no zone and are Brasília time; its "never paid" date is year 1. */
+export function freepayDate(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const date = new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(value) ? value : `${value}-03:00`);
+  return Number.isFinite(date.getTime()) && date.getUTCFullYear() > 2000 ? date.toISOString() : null;
+}
+/** The lookup reports the fee in reais. */
+export function freepayFeeInCents(provider: { fee_details?: { total_fee?: number | null | undefined } | null | undefined }) {
+  const fee = provider.fee_details?.total_fee;
+  return typeof fee === 'number' && fee >= 0 ? Math.round(fee * 100) : undefined;
+}
+
 const STATUSES = ['PENDING', 'PAID', 'REFUNDED', 'REFUSED', 'FAILED', 'EXPIRED', 'ERROR', 'CHARGEBACK', 'PRECHARGEBACK'];
 /** Paid needs the exact stored transaction, the exact price and Pix. */
 export function verifiedPaymentStatus(provider: { id: string; amount: number; status: string; payment_method?: string | null | undefined }, order: { provider_id: string | null; amount: number; expires_at?: string | null }) {
-  if (freepayProviderId(provider.id) !== order.provider_id || provider.amount !== order.amount || (provider.payment_method && provider.payment_method.toLowerCase() !== 'pix')) throw new Error('Os dados da transação não correspondem ao pedido.');
+  if (freepayProviderId(provider.id) !== order.provider_id || !freepayAmountMatches(provider.amount, order.amount) || (provider.payment_method && provider.payment_method.toLowerCase() !== 'pix')) throw new Error('Os dados da transação não correspondem ao pedido.');
   const status = provider.status.toUpperCase();
   if (!STATUSES.includes(status)) throw new Error('Estado do pagamento não reconhecido.');
   if (status === 'PENDING' && order.expires_at && new Date(order.expires_at).getTime() < Date.now()) return 'EXPIRED';
@@ -92,21 +107,33 @@ function freepayBuyer(provider: FreepayTransaction) {
   };
 }
 
-/** Fetches a known transaction from Freepay and applies it to its order. Called by the webhook and by polling. */
-export async function confirmFreepayPayment(transactionId: string): Promise<string | null> {
+/**
+ * Fetches a known transaction from Freepay and applies it to its order. Called by the webhook and by polling.
+ * Freepay limits lookups per transaction (429): the webhook waits and retries, polling keeps the stored status.
+ */
+export async function confirmFreepayPayment(transactionId: string, options: { waitForLimit?: boolean } = {}): Promise<string | null> {
   if (!/^[A-Za-z0-9_-]{1,100}$/.test(transactionId)) return null;
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const found = await supabaseAdmin.from('br_pix_orders').select('id,amount,provider_id,expires_at,status').eq('provider_id', freepayProviderId(transactionId)).maybeSingle();
   if (found.error) throw new Error('Não foi possível consultar o pedido.');
   if (!found.data) return null;
   const order = found.data;
-  const provider = providerTransactionSchema.parse(await freepayRequest(`/v1/payment-transaction/info/${encodeURIComponent(transactionId)}`));
+  let payload: unknown;
+  for (let attempt = 0; ; attempt++) {
+    try { payload = await freepayRequest(`/v1/payment-transaction/info/${encodeURIComponent(transactionId)}`); break; } catch (error) {
+      if (!(error instanceof FreepayError) || error.status !== 429) throw error;
+      if (!options.waitForLimit) return order.status;
+      if (attempt >= 3) throw error;
+      await new Promise(resolve => setTimeout(resolve, 4000));
+    }
+  }
+  const provider = providerTransactionSchema.parse(payload);
   const status = verifiedPaymentStatus(provider, order);
   // A paid order is only changed by a refund or chargeback of that same transaction.
   if (order.status === 'PAID' && !['PAID', 'REFUNDED', 'CHARGEBACK', 'PRECHARGEBACK'].includes(status)) return 'PAID';
   if (status !== order.status) {
     const now = new Date().toISOString();
-    const paidAt = provider.paid_at && new Date(provider.paid_at).getFullYear() > 2000 ? new Date(provider.paid_at).toISOString() : now;
+    const paidAt = freepayDate(provider.paid_at) ?? now;
     const update = supabaseAdmin.from('br_pix_orders').update({
       status, updated_at: now,
       ...(status === 'PAID' ? { paid_at: paidAt } : {}),
@@ -118,7 +145,8 @@ export async function confirmFreepayPayment(transactionId: string): Promise<stri
   // Awaiting-payment is reported once, when the Pix is generated, not on every poll.
   if (status !== 'PENDING') {
     const { notifyUtmifySaleSafely } = await import('./utmify.server');
-    await notifyUtmifySaleSafely({ orderId: order.id, status, paymentMethod: 'pix', customer: freepayBuyer(provider) });
+    const gatewayFeeInCents = freepayFeeInCents(provider);
+    await notifyUtmifySaleSafely({ orderId: order.id, status, paymentMethod: 'pix', customer: freepayBuyer(provider), ...(gatewayFeeInCents !== undefined ? { gatewayFeeInCents } : {}) });
   }
   return status;
 }

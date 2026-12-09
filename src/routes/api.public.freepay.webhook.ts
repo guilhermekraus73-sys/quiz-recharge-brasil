@@ -9,7 +9,7 @@ export const Route = createFileRoute('/api/public/freepay/webhook')({
     if (!payload.success) return Response.json({ received: true });
     try {
       const { confirmFreepayPayment } = await import('@/lib/freepay.server');
-      await confirmFreepayPayment(payload.data.Id);
+      await confirmFreepayPayment(payload.data.Id, { waitForLimit: true });
       return Response.json({ received: true });
     } catch (error) {
       console.error('Freepay notification failed', error instanceof Error ? error.message : 'unknown');

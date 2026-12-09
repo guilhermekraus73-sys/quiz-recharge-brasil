@@ -24,3 +24,5 @@
 - Mercado Pago notifications are unsigned triggers: the webhook and the checkout poll both call `confirmMpPayment`, which re-fetches the payment and checks order id, amount, BRL and Pix before marking it paid.
 
 - BR recharge purchase buttons open the integrated `/br/checkout`; the catalog keeps the Kirvano `checkoutUrl` only as an unused alternative, and Método COD offer links stay separate.
+
+- Freepay answers creation in cents but lookups in reais with zone-less Brasília dates, and rate-limits lookups (429): match the amount either way, parse dates as -03:00, and let only the webhook wait and retry.
