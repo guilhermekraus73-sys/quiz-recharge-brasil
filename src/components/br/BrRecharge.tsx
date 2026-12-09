@@ -6,6 +6,7 @@ import strip from '@/assets/codm-strip-br.png';
 import { BannerSlider } from '@/components/BannerSlider';
 import { BrLayout, brNavigate } from './BrLayout';
 import { cn } from '@/lib/utils';
+import { withUtms } from '@/lib/br-utms';
 
 function Step({ n, title }: { n: number; title: string }) {
   return <div className="mb-4 flex items-center gap-3">
@@ -68,16 +69,7 @@ export default function BrRecharge() {
     <div className="mb-4 rounded-xl border border-border bg-card p-5 text-center">
       <p className="text-base sm:text-lg">Total: <strong className="text-primary">{formatBRL(pkg.amount)}</strong> <span className="text-muted-foreground">por</span> <strong>{formatCP(pkg.cp + pkg.bonus)} CP</strong> <span className="text-muted-foreground">({pkg.name})</span></p>
     </div>
-    <button type="button" disabled={!id} onClick={() => { if (pkg.caktoOfferId) brNavigate(`/br/checkout?pacote=${pkg.id}`); else window.location.href = withUtms(pkg.checkoutUrl); }} className="go-to-checkout btn-tactical animate-pulse-gold flex w-full items-center justify-center gap-2 rounded-xl py-4 text-lg disabled:opacity-60"><ShoppingCart className="size-5" />Comprar agora</button>
+    <button type="button" disabled={!id} onClick={() => { window.location.href = withUtms(pkg.checkoutUrl); }} className="go-to-checkout btn-tactical animate-pulse-gold flex w-full items-center justify-center gap-2 rounded-xl py-4 text-lg disabled:opacity-60"><ShoppingCart className="size-5" />Comprar agora</button>
   </section></BrLayout>;
 }
 
-function withUtms(base: string) {
-  const url = new URL(base);
-  let saved: Record<string, string> = {};
-  try { saved = JSON.parse(localStorage.getItem('br_utms') || '{}'); } catch { /* ignore */ }
-  const current = new URLSearchParams(window.location.search);
-  current.forEach((v, k) => { if (v) saved[k] = v; });
-  for (const [k, v] of Object.entries(saved)) if (/^(utm_(source|medium|campaign|content|term)|src|sck|xcod|fbclid|ttclid)$/.test(k) && v && !url.searchParams.has(k)) url.searchParams.set(k, v);
-  return url.toString();
-}

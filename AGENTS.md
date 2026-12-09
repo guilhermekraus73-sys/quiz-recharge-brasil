@@ -22,3 +22,5 @@
 - Generated BR Pix (awaiting payment, sent once at creation) and confirmed BR Pix and card sales are reported to UTMify, the latter from verified provider responses; campaign parameters are stored on the order, while payer contact details and documents are passed through without local persistence.
 - Brazilian Pix is created through the Mercado Pago connector gateway (`src/lib/mercadopago.*`); cards and Pix orders created earlier stay on Cakto, told apart by the `mp:` prefix on `provider_id`, so no schema change was needed.
 - Mercado Pago notifications are unsigned triggers: the webhook and the checkout poll both call `confirmMpPayment`, which re-fetches the payment and checks order id, amount, BRL and Pix before marking it paid.
+
+- BR recharge purchase buttons always use the catalog external checkout URL with shared UTM forwarding; keep integrated payment handlers and Método COD offer links separate so this storefront switch does not alter those flows.

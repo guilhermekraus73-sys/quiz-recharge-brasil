@@ -25,13 +25,23 @@ describe('Brazilian recharge catalog', () => {
   it('every package can be paid through Cakto or an external link', () => {
     for (const id of [1, 2, 3, 4, 5, 6]) { const p = getBrPackage(id); assert.ok(p.caktoOfferId || p.checkoutUrl); }
   });
-  it('links each package to its Kirvano checkout', () => {
-    assert.deepEqual([1, 2, 3, 4].map(id => getBrPackage(id).checkoutUrl), [
-      'https://pay.kirvano.com/61293457-1ab1-4fe9-98e8-9cf2b63df2ed',
-      'https://pay.kirvano.com/0005493c-9049-4ef6-83ec-35854b0f229f',
-      'https://pay.kirvano.com/dcdb12ca-f02e-4435-a3c4-10b25169edf4',
-      'https://pay.kirvano.com/9f4320b0-a0fb-4ee6-8a17-388278cc6354',
-    ]);
+  it('links R$ 29,90 recharge directly to its Kirvano checkout', () => {
+    assert.equal(getBrPackage(1).checkoutUrl, 'https://pay.kirvano.com/c8376607-d863-455b-8434-f71910069b5d');
+  });
+  it('links R$ 49,90 recharge directly to its Kirvano checkout', () => {
+    assert.equal(getBrPackage(2).checkoutUrl, 'https://pay.kirvano.com/89ce1816-4eca-49dc-86b1-1ba1af7d9a6c');
+  });
+  it('links R$ 69,90 recharge directly to its Kirvano checkout', () => {
+    assert.equal(getBrPackage(3).checkoutUrl, 'https://pay.kirvano.com/1805828b-b164-41ea-b898-352dd88be3c7');
+  });
+  it('links R$ 89,90 recharge directly to its Kirvano checkout', () => {
+    assert.equal(getBrPackage(4).checkoutUrl, 'https://pay.kirvano.com/47a4084d-7209-44e3-b239-01fb86d1c04b');
+  });
+  it('links R$ 109,90 recharge directly to its Kirvano checkout', () => {
+    assert.equal(getBrPackage(5).checkoutUrl, 'https://pay.kirvano.com/ac815c4c-d786-44c0-8d5e-2dc584d39b06');
+  });
+  it('links R$ 129,90 recharge directly to its Kirvano checkout', () => {
+    assert.equal(getBrPackage(6).checkoutUrl, 'https://pay.kirvano.com/8423c462-aa7c-406d-8ead-714a1b41200b');
   });
   it('rejects unknown packages instead of accepting client prices', () => {
     assert.throws(() => getBrPackage(7));
