@@ -18,7 +18,7 @@
 - Brazilian card payments tokenize in the browser with the Cakto SDK and are confirmed via the Cakto order lookup; raw card data never reaches the server.
 - The USD `/recharge` packages added after the original four link to hosted Cakto international checkout offers (a separate USD Cakto product), because the storefront has no Shopify variants for them.
 - `/` is the Portuguese "Método COD" guide landing page; the Spanish quiz funnel entry lives at `/es`, so campaigns for each audience keep separate entry URLs.
-- Método COD plans derive price and checkout link from the BR package catalog (`src/data/metodo-plans.ts`), so plan prices cannot drift from the Cakto offers.
+- Método COD guide plans keep independent prices in `src/data/metodo-plans.ts` and reuse only the BR Cakto offer IDs, so BR recharge price changes do not alter the separate guide storefront.
 - Generated BR Pix (awaiting payment, sent once at creation) and confirmed BR Pix and card sales are reported to UTMify, the latter from verified provider responses; campaign parameters are stored on the order, while payer contact details and documents are passed through without local persistence.
 - Brazilian Pix is created through the Freepay API (`src/lib/freepay.*`, Basic Auth from project secrets, either key order accepted because this account authenticates reversed); `provider_id` prefixes tell providers apart (`fp:` Freepay, `mp:` earlier Mercado Pago Pix, none = Cakto cards and oldest Pix), so no schema change was needed.
 - Mercado Pago notifications are unsigned triggers: the webhook and the checkout poll both call `confirmMpPayment`, which re-fetches the payment and checks order id, amount, BRL and Pix before marking it paid.
