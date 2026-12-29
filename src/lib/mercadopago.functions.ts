@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { setResponseHeader } from '@tanstack/react-start/server';
 import { orderAccessSchema } from './br-checkout-schema';
 
-/** Polled by the checkout: Freepay for Pix (`fp:`), Mercado Pago for earlier Pix (`mp:`), Cakto for cards and the oldest Pix. */
+/** Polled by the checkout: Wiinpay for Pix (`wp:`), Freepay (`fp:`) and Mercado Pago for earlier Pix (`mp:`), Cakto for cards and the oldest Pix. */
 export const checkBrPix = createServerFn({ method: 'POST' })
   .inputValidator(input => orderAccessSchema.parse(input))
   .handler(async ({ data }) => {
@@ -28,6 +28,7 @@ export const checkBrPix = createServerFn({ method: 'POST' })
       return view((await confirmMpPayment(String(payment.id))) ?? 'PENDING', code);
     }
     if (order.provider_id.startsWith('fp:')) { const { confirmFreepayPayment } = await import('./freepay.server'); return view((await confirmFreepayPayment(order.provider_id.slice(3))) ?? order.status); }
+    if (order.provider_id.startsWith('wp:')) { const { confirmWiinpayPayment } = await import('./wiinpay.server'); return view((await confirmWiinpayPayment({ orderId: order.id })) ?? order.status); }
     if (order.provider_id.startsWith('mp:')) return view((await confirmMpPayment(order.provider_id.slice(3))) ?? order.status);
     const { caktoRequest, caktoOrderSchema, verifiedCaktoStatus, caktoCustomer, caktoFeeInCents } = await import('./cakto.server');
     const provider = caktoOrderSchema.parse(await caktoRequest(`/orders/${encodeURIComponent(order.provider_id)}/`));

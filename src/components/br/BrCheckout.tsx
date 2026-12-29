@@ -7,7 +7,7 @@ import { Copy, CheckCircle2, CreditCard, Loader2, QrCode, ArrowLeft, RefreshCw, 
 import { getBrPackage, formatBRL, formatCP } from '@/data/br-packages';
 import { checkoutSchema } from '@/lib/br-checkout-schema';
 import { createBrCard, getCaktoSdkConfig } from '@/lib/cakto.functions';
-import { createBrPix } from '@/lib/freepay.functions';
+import { createBrPix } from '@/lib/wiinpay.functions';
 import { checkBrPix } from '@/lib/mercadopago.functions';
 import { BrLayout, brNavigate } from './BrLayout';
 import box from '@/assets/cp-box-2x.png';
