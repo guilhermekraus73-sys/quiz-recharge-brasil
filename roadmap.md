@@ -32,3 +32,6 @@ Verificado em 07/12/2026 no domínio publicado: a Cakto respondia 429 ao renovar
 - [x] Pix do checkout BR gerado e confirmado pela API da Freepay; cartão na Cakto e avisos à UTMify mantidos.
 - [x] Botões de /br/recarga de volta ao checkout do site.
 - [ ] Gerar um Pix real pela Freepay para conferir o QR Code (não executado: conta em produção; depende do usuário).
+# Pix pela Wiinpay
+- [x] Pix do checkout BR gerado e confirmado pela Wiinpay (chave aceita); Pix antigos da Freepay seguem sendo confirmados.
+- [ ] Gerar um Pix real pela Wiinpay para conferir QR Code, aviso de pago e nome do comprador na UTMify (depende do usuário).
