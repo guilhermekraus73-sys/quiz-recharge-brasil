@@ -100,4 +100,4 @@ export function verifiedCaktoStatus(provider: z.infer<typeof caktoOrderSchema>, 
   return status;
 }
 export const caktoCardSchema = z.object({ id: z.string().min(1), status: z.string(), amount: z.string().nullable().optional(), paymentMethod: z.string().optional() }).passthrough();
-export { accessHash } from './freepay.server';
+export { accessHash } from './br-access.server';

@@ -20,7 +20,6 @@ import { Route as BrCheckoutRouteImport } from './routes/br.checkout'
 import { Route as BrIdentificarRouteImport } from './routes/br.identificar'
 import { Route as BrRecargaRouteImport } from './routes/br.recarga'
 import { Route as ApiPublicMercadopagoWebhookRouteImport } from './routes/api.public.mercadopago-webhook'
-import { Route as ApiPublicFreepayWebhookRouteImport } from './routes/api.public.freepay.webhook'
 import { Route as ApiPublicWiinpayWebhookRouteImport } from './routes/api.public.wiinpay.webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -79,11 +78,6 @@ const ApiPublicMercadopagoWebhookRoute =
     path: '/api/public/mercadopago-webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicFreepayWebhookRoute = ApiPublicFreepayWebhookRouteImport.update({
-  id: '/api/public/freepay/webhook',
-  path: '/api/public/freepay/webhook',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPublicWiinpayWebhookRoute = ApiPublicWiinpayWebhookRouteImport.update({
   id: '/api/public/wiinpay/webhook',
   path: '/api/public/wiinpay/webhook',
@@ -102,7 +96,6 @@ export interface FileRoutesByFullPath {
   '/br/recarga': typeof BrRecargaRoute
   '/br/': typeof BrIndexRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
-  '/api/public/freepay/webhook': typeof ApiPublicFreepayWebhookRoute
   '/api/public/wiinpay/webhook': typeof ApiPublicWiinpayWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -116,7 +109,6 @@ export interface FileRoutesByTo {
   '/br/recarga': typeof BrRecargaRoute
   '/br': typeof BrIndexRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
-  '/api/public/freepay/webhook': typeof ApiPublicFreepayWebhookRoute
   '/api/public/wiinpay/webhook': typeof ApiPublicWiinpayWebhookRoute
 }
 export interface FileRoutesById {
@@ -132,7 +124,6 @@ export interface FileRoutesById {
   '/br/recarga': typeof BrRecargaRoute
   '/br/': typeof BrIndexRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
-  '/api/public/freepay/webhook': typeof ApiPublicFreepayWebhookRoute
   '/api/public/wiinpay/webhook': typeof ApiPublicWiinpayWebhookRoute
 }
 export interface FileRouteTypes {
@@ -149,7 +140,6 @@ export interface FileRouteTypes {
     | '/br/recarga'
     | '/br/'
     | '/api/public/mercadopago-webhook'
-    | '/api/public/freepay/webhook'
     | '/api/public/wiinpay/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -163,7 +153,6 @@ export interface FileRouteTypes {
     | '/br/recarga'
     | '/br'
     | '/api/public/mercadopago-webhook'
-    | '/api/public/freepay/webhook'
     | '/api/public/wiinpay/webhook'
   id:
     | '__root__'
@@ -178,7 +167,6 @@ export interface FileRouteTypes {
     | '/br/recarga'
     | '/br/'
     | '/api/public/mercadopago-webhook'
-    | '/api/public/freepay/webhook'
     | '/api/public/wiinpay/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -190,7 +178,6 @@ export interface RootRouteChildren {
   QuizRoute: typeof QuizRoute
   RechargeRoute: typeof RechargeRoute
   ApiPublicMercadopagoWebhookRoute: typeof ApiPublicMercadopagoWebhookRoute
-  ApiPublicFreepayWebhookRoute: typeof ApiPublicFreepayWebhookRoute
   ApiPublicWiinpayWebhookRoute: typeof ApiPublicWiinpayWebhookRoute
 }
 
@@ -273,13 +260,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMercadopagoWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/freepay/webhook': {
-      id: '/api/public/freepay/webhook'
-      path: '/api/public/freepay/webhook'
-      fullPath: '/api/public/freepay/webhook'
-      preLoaderRoute: typeof ApiPublicFreepayWebhookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/wiinpay/webhook': {
       id: '/api/public/wiinpay/webhook'
       path: '/api/public/wiinpay/webhook'
@@ -314,7 +294,6 @@ const rootRouteChildren: RootRouteChildren = {
   QuizRoute: QuizRoute,
   RechargeRoute: RechargeRoute,
   ApiPublicMercadopagoWebhookRoute: ApiPublicMercadopagoWebhookRoute,
-  ApiPublicFreepayWebhookRoute: ApiPublicFreepayWebhookRoute,
   ApiPublicWiinpayWebhookRoute: ApiPublicWiinpayWebhookRoute,
 }
 export const routeTree = rootRouteImport

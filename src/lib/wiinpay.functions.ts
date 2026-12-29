@@ -8,7 +8,7 @@ export const createBrPix = createServerFn({ method: 'POST' })
   .inputValidator(input => checkoutSchema.parse(input))
   .handler(async ({ data }) => {
     setResponseHeader('Cache-Control', 'no-store');
-    const { accessHash } = await import('./freepay.server');
+    const { accessHash } = await import('./br-access.server');
     const { createWiinpayPix, wiinpayProviderId, WiinpayError } = await import('./wiinpay.server');
     const pkg = getBrPackage(data.packageId);
     const hash = await accessHash(data.token);

@@ -42,7 +42,7 @@ export async function createWiinpayPix(input: { orderId: string; cents: number; 
   const payload = await wiinpayFetch('create', '/payment/create', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ api_key: apiKey(), value: input.cents / 100, name: input.name, email: input.email, description: 'Método COD', webhook_url: wiinpayWebhookUrl(input.requestHost, input.orderId) }),
+    body: JSON.stringify({ api_key: apiKey(), value: input.cents / 100, name: input.name, email: input.email, description: 'Acesso Cod', webhook_url: wiinpayWebhookUrl(input.requestHost, input.orderId) }),
   });
   const parsed = createdSchema.safeParse(payload);
   // An accepted request without a readable Pix may still have created a charge.

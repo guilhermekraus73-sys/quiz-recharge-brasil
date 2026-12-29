@@ -113,4 +113,4 @@ export async function confirmMpPayment(paymentId: string): Promise<string | null
   });
   return status;
 }
-export { accessHash } from './freepay.server';
+export { accessHash } from './br-access.server';
